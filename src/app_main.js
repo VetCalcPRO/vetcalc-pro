@@ -214,7 +214,76 @@ var DOSE_FIXES = [
   ['drug_080', '猫',        0.05, 0.1,   null,  null, 'oral'],
   ['drug_082', 'モルモット', 50,   100,   null,  null],   // アスコルビン酸
   // 用量の訂正（添付文書 1mg/kg）
-  ['drug_168', '猫',        2,    2,     1,     1]       // センベルゴ
+  ['drug_168', '猫',        2,    2,     1,     1],      // センベルゴ
+  // v55 P2 計算停止
+  ['drug_077', '犬', 1, 2, null, null],   // FOY(ガベキサートメシル酸塩)
+  ['drug_135', '犬', 22000, 22000, null, null],   // ナイスタチン
+  ['drug_175', '犬', 20000, 100000, null, null],   // ペニシリンG（ベンジルペニシリン
+  ['drug_209', '犬', 0.5, 3, null, null],   // オキシトシン
+  ['drug_209', '猫', 0.5, 3, null, null],   // オキシトシン
+  ['drug_025', 'フェレット', 1, 2, null, null],   // ペントバルビタール
+  ['drug_177', '犬', 25, 50, null, null],   // クロラムフェニコール
+  // v55 P2 値
+  ['drug_183', 'フェレット', 0.02, 0.5, 0.02, 0.4],   // イベルメクチン（イベルメク・スト
+  ['drug_157', '猫', 1.2, 1.6, 0.4, 1.6],   // ブレンダ / ブレンダZ / パ
+  // v55 食い違い→2023
+  ['drug_006', 'ハムスター', 0.1, 0.4, 0.4, 0.4],   // アトロピン0.5mg/ml
+  ['drug_006', 'モルモット', 0.1, 0.2, 0.05, 0.05],   // アトロピン0.5mg/ml
+  ['drug_015', 'フェレット', 2, 5, 5, 8],   // プロポフォール200mg/20m
+  ['drug_017', 'ハリネズミ', 0.5, 0.5, 0.1, 0.1],   // ドミトール1mg/ml（メデトミ
+  ['drug_017', 'モルモット', 0.3, 0.3, 0.5, 0.5],   // ドミトール1mg/ml（メデトミ
+  ['drug_021', 'モルモット', 0.5, 3, 2, 5],   // セルシン（ジアゼパム）
+  ['drug_092', 'モルモット', 0.5, 0.5, 0.2, 0.2, 'injectable'],   // メタカム(メロキシカム）
+  ['drug_122', 'モルモット', 5, 20, 5, 15, 'injectable'],   // バイトリル（エンロフロキサシン）
+  ['drug_127', 'ハリネズミ', 2.5, 2.5, 50, 50],   // ビブラマシシン50mg（ドキシサ
+  ['drug_128', 'フェレット', 5, 10, 5.5, 10],   // アンチローブ25（クリンダマイシ
+  ['drug_165', 'ハムスター', 0.1, 0.4, 0.4, 0.4],   // アトロピン硫酸塩
+  ['drug_165', 'モルモット', 0.1, 0.2, 0.05, 0.05],   // アトロピン硫酸塩
+  ['drug_176', 'ハリネズミ', 10, 20, 25, 50],   // テトラサイクリン
+  ['drug_176', 'フェレット', 20, 25, 25, 25],   // テトラサイクリン
+  ['drug_179', 'ウサギ', 5, 10, 2, 2],   // アミカシン（硫酸アミカシン）
+  ['drug_179', 'フェレット', 8, 16, 10, 15],   // アミカシン（硫酸アミカシン）
+  ['drug_183', 'ハリネズミ', 0.2, 0.4, 0.2, 0.2],   // イベルメクチン（イベルメク・スト
+  ['drug_195', 'ハムスター', 50, 100, 100, 100],   // チアベンダゾール（チアベンゾール
+  ['drug_195', 'モルモット', 50, 100, 100, 100],   // チアベンダゾール（チアベンゾール
+  // v55 食い違い→上限
+  ['drug_060', 'フェレット', 0.5, 10, 0.25, 1],   // ガスター10mg/ml 10mg
+  ['drug_202', 'フェレット', 0.3, 2, 0.5, 1],   // フルニキシンメグルミン（バナミン
+  ['drug_202', 'モルモット', 2.5, 5, 2.5, 2.5],   // フルニキシンメグルミン（バナミン
+  ['drug_203', 'フェレット', 0.05, 0.2, 0.1, 0.1],   // オキシモルフォン
+  ['drug_205', 'ハムスター', 20, 40, 10, 20],   // メペリジン/ペチジン（ペチロルフ
+  // v55 空欄→2023
+  ['drug_037', 'ハリネズミ', null, null, 0.5, 0.5],   // リズミナール1/5mg、エナカル
+  ['drug_179', 'ハリネズミ', null, null, 2.5, 5],   // アミカシン（硫酸アミカシン）
+  ['drug_198', 'ハリネズミ', null, null, 0.5, 1],   // キシラジン（セラクタール）
+  ['drug_207', 'ハリネズミ', null, null, 0.1, 0.1],   // ロペラミド（ロペミン）
+  ['drug_210', 'ハムスター', null, null, 1, 1],   // アムホテリシンB（ファンギゾン）
+  // v55 空欄→2023（エキゾ専用から）
+  ['drug_296', 'ウサギ', null, null, 5, 20],   // バイトリル15/150/250m
+  ['drug_296', 'ハムスター', null, null, 5, 10],   // バイトリル15/150/250m
+  ['drug_296', 'ハリネズミ', null, null, 5, 10],   // バイトリル15/150/250m
+  ['drug_296', 'フェレット', null, null, 5, 10],   // バイトリル15/150/250m
+  ['drug_296', 'モルモット', null, null, 5, 15],   // バイトリル15/150/250m
+  ['drug_286', 'ウサギ', null, null, 5, 10],   // タガメット200mg（シメチジン
+  ['drug_286', 'ハムスター', null, null, 5, 10],   // タガメット200mg（シメチジン
+  ['drug_286', 'ハリネズミ', null, null, 10, 10],   // タガメット200mg（シメチジン
+  ['drug_286', 'フェレット', null, null, 10, 10],   // タガメット200mg（シメチジン
+  ['drug_286', 'モルモット', null, null, 5, 10],   // タガメット200mg（シメチジン
+  ['drug_283', 'ウサギ', null, null, 0.2, 1.05],   // プリンペラン5mg（メトクロプラ
+  ['drug_283', 'ハムスター', null, null, 0.2, 1],   // プリンペラン5mg（メトクロプラ
+  ['drug_283', 'ハリネズミ', null, null, 0.2, 0.5],   // プリンペラン5mg（メトクロプラ
+  ['drug_283', 'フェレット', null, null, 0.2, 1],   // プリンペラン5mg（メトクロプラ
+  ['drug_283', 'モルモット', null, null, 0.2, 1],   // プリンペラン5mg（メトクロプラ
+  // v55 空欄→2023
+  ['drug_289', 'ウサギ', null, null, 0.2, 0.2],   // メタカム1/2.5mg（メロキシ
+  ['drug_289', 'ハムスター', null, null, 0.2, 0.2],   // メタカム1/2.5mg（メロキシ
+  ['drug_289', 'ハリネズミ', null, null, 0.2, 0.2],   // メタカム1/2.5mg（メロキシ
+  ['drug_289', 'フェレット', null, null, 0.1, 0.2],   // メタカム1/2.5mg（メロキシ
+  ['drug_289', 'モルモット', null, null, 0.2, 0.2],   // メタカム1/2.5mg（メロキシ
+  ['drug_295', 'ウサギ', null, null, 2, 2],   // レスタミン10mg（ジフェンヒド
+  ['drug_295', 'ハムスター', null, null, 1, 2],   // レスタミン10mg（ジフェンヒド
+  ['drug_295', 'フェレット', null, null, 0.5, 2],   // レスタミン10mg（ジフェンヒド
+  ['drug_291', 'ウサギ', null, null, 0.5, 2]    // デキサメタゾン0.5mg（デキサ
 ];
 // [id, 旧conc, 新conc]
 var CONC_FIXES = [
@@ -382,7 +451,8 @@ function calcMG(d, sp, w, mode){
   var hiMg = s.hi!=null ? s.hi : s.lo;
   var lo=(w*s.lo).toFixed(3).replace(/\.?0+$/,'');
   var hi=(w*hiMg).toFixed(3).replace(/\.?0+$/,'');
-  return lo===hi ? lo+' mg' : lo+'〜'+hi+' mg';
+  var u=' '+doseUnit(d);
+  return lo===hi ? lo+u : lo+'〜'+hi+u;
 }
 
 //========== UTILS ==========
@@ -1903,6 +1973,9 @@ var POWDER_IDS = {
   'drug_095':1, 'drug_111':1, 'drug_116':1, 'drug_174':1, 'drug_176':1, 'drug_207':1
 };
 function isPowderDrug(d){ return !!(d && d.id && POWDER_IDS[d.id]); }
+// 量の単位（v55 決定 IU1）：IU（単位）で量を決める薬は、量の行を mg ではなく IU と出す（mL の計算は今までどおり）
+var IU_IDS = { 'drug_008':1, 'drug_089':1, 'drug_090':1, 'drug_135':1, 'drug_175':1, 'drug_209':1 };
+function doseUnit(d){ return (d && d.id && IU_IDS[d.id]) ? 'IU' : 'mg'; }
 function tabletLabel(mgLo, mgHi, tmg){
   var upper = Math.max(mgLo, mgHi);
   function one(need){
@@ -1951,8 +2024,8 @@ function buildDoseHtml(d, sp, w, mode, style) {
   if (s.lo != null) {
     var mgLo = w * s.lo, mgHi = w * hiV;
     mgv = mgLo === mgHi
-      ? mgLo.toFixed(3).replace(/\.?0+$/, '') + ' mg'
-      : mgLo.toFixed(3).replace(/\.?0+$/, '') + '〜' + mgHi.toFixed(3).replace(/\.?0+$/, '') + ' mg';
+      ? mgLo.toFixed(3).replace(/\.?0+$/, '') + ' ' + doseUnit(d)
+      : mgLo.toFixed(3).replace(/\.?0+$/, '') + '〜' + mgHi.toFixed(3).replace(/\.?0+$/, '') + ' ' + doseUnit(d);
 
     var td = calcTabletDisplay(d, sp, w, mode);
     if (td) {
@@ -3940,7 +4013,7 @@ function easyCalc(){
     html += '<div class="easy-result-ml">'+esc(mlNum)+'<em>mL</em></div>';
     if(mg) html += '<div class="easy-result-mg">（'+esc(mg)+'）</div>';
   } else if(mg){
-    html += '<div class="easy-result-ml" style="color:var(--wn)">'+esc(mg.replace(' mg',''))+'<em>mg</em></div>';
+    html += '<div class="easy-result-ml" style="color:var(--wn)">'+esc(mg.replace(/ (mg|IU)$/,''))+'<em>'+doseUnit(d)+'</em></div>';
     html += '<div class="easy-result-mg" style="color:var(--mu)">mL計算には濃度情報が必要です</div>';
   } else {
     html += '<div style="font-size:15px;color:var(--wn);margin-bottom:8px">⚠️ 数値データなし</div>';

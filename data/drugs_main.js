@@ -266,9 +266,9 @@ var MASTER_DRUG_DB = [
           "hi": null,
           "note": null
         },
-        "lo": 0.1,
-        "hi": 0.2,
-        "note": "0.1-0.2mg/kg SC,IM"
+        "lo": 0.05,
+        "hi": 0.05,
+        "note": "0.05mg/kg IM,SC"
       },
       "ハリネズミ": {
         "injectable": {
@@ -296,9 +296,9 @@ var MASTER_DRUG_DB = [
           "hi": null,
           "note": null
         },
-        "lo": 0.1,
+        "lo": 0.4,
         "hi": 0.4,
-        "note": "0.1-0.4mg/kg SC,IM"
+        "note": "0.4mg/kg IM,SC"
       }
     },
     "memo": "0.1ml-0.05ml",
@@ -774,9 +774,9 @@ var MASTER_DRUG_DB = [
         "note": "血管確保困難なため使用は難しい"
       },
       "フェレット": {
-        "lo": 2,
-        "hi": 5,
-        "note": "2-5mg/kg IV"
+        "lo": 5,
+        "hi": 8,
+        "note": "5-8mg/kg IV"
       },
       "ハリネズミ": {
         "lo": null,
@@ -865,9 +865,9 @@ var MASTER_DRUG_DB = [
         "note": "0.1-0.5mg/kg SC,IM"
       },
       "モルモット": {
-        "lo": 0.3,
-        "hi": 0.3,
-        "note": "0.3mg/kg SC,IM"
+        "lo": 0.5,
+        "hi": 0.5,
+        "note": "0.5mg/kg SC"
       },
       "フェレット": {
         "lo": 0.08,
@@ -875,9 +875,9 @@ var MASTER_DRUG_DB = [
         "note": "0.08-0.2mg/kg SC,IM"
       },
       "ハリネズミ": {
-        "lo": 0.5,
-        "hi": 0.5,
-        "note": "0.5mg/kg SC"
+        "lo": 0.1,
+        "hi": 0.1,
+        "note": "0.1mg/kg SC（軽度の鎮静作用がある）"
       },
       "ハムスター": {
         "lo": 0.1,
@@ -1062,9 +1062,9 @@ var MASTER_DRUG_DB = [
         "note": "0.5-3mg/kg SC,IM"
       },
       "モルモット": {
-        "lo": 0.5,
-        "hi": 3,
-        "note": "0.5-3.0mg/kg IM"
+        "lo": 2,
+        "hi": 5,
+        "note": "2-5mg/kg SC"
       },
       "ハリネズミ": {
         "lo": 0.5,
@@ -1254,8 +1254,8 @@ var MASTER_DRUG_DB = [
         "note": "30-45mg/kg IP"
       },
       "フェレット": {
-        "lo": 1,
-        "hi": 2,
+        "lo": null,
+        "hi": null,
         "note": "1-2mg/kg PO q12h（鎮静）"
       },
       "ハリネズミ": {
@@ -1565,7 +1565,7 @@ var MASTER_DRUG_DB = [
       "猫": {
         "lo": 5,
         "hi": 10,
-        "note": "鎮静　麻酔15-20mg/kg"
+        "note": "鎮静 5-10mg/kg　麻酔15-20mg/kg"
       },
       "ウサギ": {
         "lo": 20,
@@ -1967,9 +1967,9 @@ var MASTER_DRUG_DB = [
         "note": "0.25-0.5mg/kg PO q12-24h"
       },
       "ハリネズミ": {
-        "lo": null,
-        "hi": null,
-        "note": "（記載なし）"
+        "lo": 0.5,
+        "hi": 0.5,
+        "note": "0.5mg/kg PO sid"
       },
       "ハムスター": {
         "lo": null,
@@ -3351,9 +3351,9 @@ var MASTER_DRUG_DB = [
           "hi": null,
           "note": null
         },
-        "lo": 0.5,
-        "hi": 10,
-        "note": "0.5-10mg/kg PO,SC,IM,IV tid"
+        "lo": 0.25,
+        "hi": 1,
+        "note": "0.25-1mg/kg PO,SC,IM,IV tid"
       },
       "モルモット": {
         "injectable": {
@@ -4470,8 +4470,8 @@ var MASTER_DRUG_DB = [
     "concText": "100mg/5ml",
     "species": {
       "犬": {
-        "lo": 1,
-        "hi": 2,
+        "lo": null,
+        "hi": null,
         "note": "重症例30-40mg/kg 24hCRI\n軽症例2-6mg/kg/day程度"
       },
       "猫": {
@@ -5593,9 +5593,9 @@ var MASTER_DRUG_DB = [
       },
       "モルモット": {
         "injectable": {
-          "lo": 0.5,
-          "hi": 0.5,
-          "note": "0.5mg/kg SC,PO"
+          "lo": 0.2,
+          "hi": 0.2,
+          "note": "0.2mg/kg PO,SC sid"
         },
         "oral": {
           "lo": 0.5,
@@ -7099,7 +7099,7 @@ var MASTER_DRUG_DB = [
       "ハリネズミ": {
         "lo": null,
         "hi": null,
-        "note": "（記載なし）"
+        "note": "推奨されない"
       },
       "ハムスター": {
         "lo": 5,
@@ -7466,8 +7466,8 @@ var MASTER_DRUG_DB = [
       "モルモット": {
         "injectable": {
           "lo": 5,
-          "hi": 20,
-          "note": "5-20mg/kg"
+          "hi": 15,
+          "note": "5-15mg/kg PO,SC bid"
         },
         "oral": {
           "lo": 5,
@@ -7873,9 +7873,9 @@ var MASTER_DRUG_DB = [
         "note": "（通常使用しない）"
       },
       "ハリネズミ": {
-        "lo": 2.5,
-        "hi": 2.5,
-        "note": "2.5mg/kg PO bid"
+        "lo": 50,
+        "hi": 50,
+        "note": "50mg/kg PO sid"
       },
       "ハムスター": {
         "lo": 2.5,
@@ -7930,7 +7930,7 @@ var MASTER_DRUG_DB = [
         "oral": {
           "lo": null,
           "hi": null,
-          "note": null
+          "note": "推奨されない"
         },
         "lo": null,
         "hi": null,
@@ -7947,9 +7947,9 @@ var MASTER_DRUG_DB = [
           "hi": null,
           "note": null
         },
-        "lo": 5,
+        "lo": 5.5,
         "hi": 10,
-        "note": "5-10mg/kg PO bid"
+        "note": "5.5-10mg/kg PO bid（嫌気性菌感染症, 骨および歯牙疾患, トキソプラズマ症に使用する）"
       },
       "モルモット": {
         "injectable": {
@@ -7960,7 +7960,7 @@ var MASTER_DRUG_DB = [
         "oral": {
           "lo": null,
           "hi": null,
-          "note": null
+          "note": "推奨されない"
         },
         "lo": null,
         "hi": null,
@@ -7990,7 +7990,7 @@ var MASTER_DRUG_DB = [
         "oral": {
           "lo": null,
           "hi": null,
-          "note": null
+          "note": "推奨されない"
         },
         "lo": null,
         "hi": null,
@@ -8300,8 +8300,8 @@ var MASTER_DRUG_DB = [
     "concText": "500000IU/錠",
     "species": {
       "犬": {
-        "lo": 22000,
-        "hi": 22000,
+        "lo": null,
+        "hi": null,
         "note": "2.2万単位kg/day\n5-15万単位/head tid PO"
       },
       "猫": {
@@ -9361,7 +9361,7 @@ var MASTER_DRUG_DB = [
         "note": "【正式適応】犬急性膵炎\n0.4mg/kg IV 1日1回×5日間\n投与量(mL) = 体重(kg) × 1mL/kg\n\n【製品比較】\nブレンダ：石原産業（先発）\nブレンダZ：ゼノアック\nパノクエル：石原産業（米国名PANOQUELL-CA1）\n有効成分・用量はすべて同一\n\n【承認外・参考】※IC取得要\n椎間板ヘルニア急性期\n子宮蓄膿症（炎症抑制目的）\n術後合併症抑制\n眼疾患（ブドウ膜炎・結膜炎等）\nSIRS・ARDS"
       },
       "猫": {
-        "lo": 1.2,
+        "lo": 0.4,
         "hi": 1.6,
         "note": "【承認外・参考】※IC取得要\n猫は犬の3〜4倍量とされる\n1.2〜1.6mg/kg IV 1日1回×5日間\n\n適応：膵炎・難治性口内炎\n口内炎：口腔内滴下投与の報告あり\n\n※猫は代謝速度が速く費用高\n　効果は症例による"
       },
@@ -9763,9 +9763,9 @@ var MASTER_DRUG_DB = [
         "note": "0.1-0.5mg/kg SC,IM（50%のウサギがアトロピナーゼを有し効果乏しい）"
       },
       "モルモット": {
-        "lo": 0.1,
-        "hi": 0.2,
-        "note": "0.1-0.2mg/kg SC,IM"
+        "lo": 0.05,
+        "hi": 0.05,
+        "note": "0.05mg/kg IM,SC"
       },
       "フェレット": {
         "lo": 0.02,
@@ -9778,9 +9778,9 @@ var MASTER_DRUG_DB = [
         "note": "0.01-0.04mg/kg SC,IM"
       },
       "ハムスター": {
-        "lo": 0.1,
+        "lo": 0.4,
         "hi": 0.4,
-        "note": "0.1-0.4mg/kg SC,IM"
+        "note": "0.4mg/kg IM,SC"
       }
     },
     "pdf_url": "https://www.pmda.go.jp/PmdaSearch/iyakuSearch/?iyakuName=%E3%82%A2%E3%83%88%E3%83%AD%E3%83%94%E3%83%B3&nameKbn=1&nameMatch=1",
@@ -10227,9 +10227,9 @@ var MASTER_DRUG_DB = [
     "concText": "10万/ml",
     "species": {
       "犬": {
-        "lo": 20000,
-        "hi": 100000,
-        "note": "22000IU/kg SC,IM q12h（ラット）"
+        "lo": null,
+        "hi": null,
+        "note": "22000IU/kg SC,IM q12h"
       },
       "猫": {
         "lo": 20000,
@@ -10244,7 +10244,7 @@ var MASTER_DRUG_DB = [
       "モルモット": {
         "lo": null,
         "hi": null,
-        "note": "（記載なし）"
+        "note": "推奨されない"
       },
       "フェレット": {
         "lo": 40000,
@@ -10259,7 +10259,7 @@ var MASTER_DRUG_DB = [
       "ハムスター": {
         "lo": null,
         "hi": null,
-        "note": "（記載なし）"
+        "note": "推奨されない"
       }
     },
     "memo": "グラム陽性球菌に有効。草食動物（モルモット・チンチラ・ハムスター）への使用は腸炎誘発のため推奨されない。",
@@ -10295,14 +10295,14 @@ var MASTER_DRUG_DB = [
         "note": "10mg/kg PO q8-12h"
       },
       "フェレット": {
-        "lo": 20,
+        "lo": 25,
         "hi": 25,
-        "note": "20-25mg/kg PO q8-12h"
+        "note": "25mg/kg PO bid-tid（妊娠症例には注意する）"
       },
       "ハリネズミ": {
-        "lo": 10,
-        "hi": 20,
-        "note": "10-20mg/kg PO q8-12h"
+        "lo": 25,
+        "hi": 50,
+        "note": "25-50mg/kg PO sid（オキシテトラサイクリンとして）"
       },
       "ハムスター": {
         "lo": 10,
@@ -10323,8 +10323,8 @@ var MASTER_DRUG_DB = [
     "concText": "25mg/ml注射剤（または錠剤250mg）",
     "species": {
       "犬": {
-        "lo": 25,
-        "hi": 50,
+        "lo": null,
+        "hi": null,
         "note": "25-50mg/kg PO,SC,IM bid"
       },
       "猫": {
@@ -10429,9 +10429,9 @@ var MASTER_DRUG_DB = [
         "note": "10-15mg/kg SC,IM,IV q8h"
       },
       "ウサギ": {
-        "lo": 5,
-        "hi": 10,
-        "note": "5-10mg/kg SC,IM,IV q8-12h"
+        "lo": 2,
+        "hi": 2,
+        "note": "2mg/kg IV,IM,SC tid（腸内細菌叢に影響を与える可能性あり）"
       },
       "モルモット": {
         "lo": 10,
@@ -10439,14 +10439,14 @@ var MASTER_DRUG_DB = [
         "note": "10-15mg/kg SC,IM,IV q8-12h（腸内細菌叢に影響を与える可能性あり）"
       },
       "フェレット": {
-        "lo": 8,
-        "hi": 16,
-        "note": "8-16mg/kg SC,IM,IV q8-12h"
+        "lo": 10,
+        "hi": 15,
+        "note": "10-15mg/kg IM,SC bid"
       },
       "ハリネズミ": {
-        "lo": null,
-        "hi": null,
-        "note": "（記載なし）"
+        "lo": 2.5,
+        "hi": 5,
+        "note": "2.5-5mg/kg IM bidまたはtid（下痢に注意する）"
       },
       "ハムスター": {
         "lo": 10,
@@ -10632,13 +10632,13 @@ var MASTER_DRUG_DB = [
       },
       "フェレット": {
         "lo": 0.02,
-        "hi": 0.5,
+        "hi": 0.4,
         "note": "大系状虫予防: 0.02mg/kg SC / 疥癬: 0.2-0.4mg/kg q14日に3回 / 耳ダニ: 0.02mg/kg"
       },
       "ハリネズミ": {
         "lo": 0.2,
-        "hi": 0.4,
-        "note": "0.2-0.4mg/kg SC q14d（14日ごとに3回）"
+        "hi": 0.2,
+        "note": "0.2mg/kg PO,SC q14d ×3回（ヒゼンダニ，線虫に対して使用する）"
       },
       "ハムスター": {
         "lo": 0.2,
@@ -11060,7 +11060,7 @@ var MASTER_DRUG_DB = [
       "モルモット": {
         "lo": null,
         "hi": null,
-        "note": "4-7mg/mL 飲水投与 q24h"
+        "note": "10mg/mL 飲水投与 4-7日間"
       },
       "フェレット": {
         "lo": 50,
@@ -11202,9 +11202,9 @@ var MASTER_DRUG_DB = [
         "note": "50-100mg/kg PO sid（5日間）"
       },
       "モルモット": {
-        "lo": 50,
+        "lo": 100,
         "hi": 100,
-        "note": "50-100mg/kg PO q24h × 5日"
+        "note": "100mg/kg PO sid（5日間使用する）"
       },
       "フェレット": {
         "lo": null,
@@ -11217,9 +11217,9 @@ var MASTER_DRUG_DB = [
         "note": "（記載なし）"
       },
       "ハムスター": {
-        "lo": 50,
+        "lo": 100,
         "hi": 100,
-        "note": "50-100mg/kg PO q24h × 5日"
+        "note": "100mg/kg PO sid（5日間使用する）"
       }
     },
     "memo": "ベンズイミダゾール系。線虫・条虫・原虫に有効。国内では海外製品（Panacur®等）が使用される。",
@@ -11356,9 +11356,9 @@ var MASTER_DRUG_DB = [
         "note": "1-2mg/kg IM（単独では不十分）"
       },
       "ハリネズミ": {
-        "lo": null,
-        "hi": null,
-        "note": "（記載なし）"
+        "lo": 0.5,
+        "hi": 1,
+        "note": "0.5-1mg/kg IM（麻酔はケタミンと併用する）"
       },
       "ハムスター": {
         "lo": null,
@@ -11539,13 +11539,13 @@ var MASTER_DRUG_DB = [
       },
       "モルモット": {
         "lo": 2.5,
-        "hi": 5,
-        "note": "2.5-5.0mg/kg SC bid-q24h"
+        "hi": 2.5,
+        "note": "2.5.0mg/kg SC bid-q24h"
       },
       "フェレット": {
-        "lo": 0.3,
-        "hi": 2,
-        "note": "0.3-2.0mg/kg SC bid"
+        "lo": 0.5,
+        "hi": 1,
+        "note": "0.5-1mg/kg SC bid"
       },
       "ハリネズミ": {
         "lo": null,
@@ -11591,9 +11591,9 @@ var MASTER_DRUG_DB = [
         "note": "0.2-0.5mg/kg SC,IM q6-12h"
       },
       "フェレット": {
-        "lo": 0.05,
-        "hi": 0.2,
-        "note": "0.05-0.2mg/kg SC,IM q8-12h"
+        "lo": 0.1,
+        "hi": 0.1,
+        "note": "0.1mg/kg SC,IM q8-12h"
       },
       "ハリネズミ": {
         "lo": null,
@@ -11697,9 +11697,9 @@ var MASTER_DRUG_DB = [
         "note": "（記載なし）"
       },
       "ハムスター": {
-        "lo": 20,
-        "hi": 40,
-        "note": "20-40mg/kg SC,IM q2-4h"
+        "lo": 10,
+        "hi": 20,
+        "note": "10-20mg/kg SC,IM q2-4h"
       }
     },
     "memo": "μ受容体作動薬。短時間作用型（2-4時間）。NSAIDsとの併用効果あり。反復使用でノルメペリジン蓄積（痙攣リスク）。",
@@ -11788,9 +11788,9 @@ var MASTER_DRUG_DB = [
         "note": "0.2mg/kg PO bid（カタル性腸炎）"
       },
       "ハリネズミ": {
-        "lo": null,
-        "hi": null,
-        "note": "（記載なし）"
+        "lo": 0.1,
+        "hi": 0.1,
+        "note": "0.1mg/kg PO bid-tid"
       },
       "ハムスター": {
         "lo": 0.1,
@@ -11859,13 +11859,13 @@ var MASTER_DRUG_DB = [
     "concText": "注射剤10IU/ml",
     "species": {
       "犬": {
-        "lo": 0.5,
-        "hi": 3,
+        "lo": null,
+        "hi": null,
         "note": "0.5-3.0IU/kg SC,IM（分娩促進）"
       },
       "猫": {
-        "lo": 0.5,
-        "hi": 3,
+        "lo": null,
+        "hi": null,
         "note": "0.5-3.0IU/kg SC,IM"
       },
       "ウサギ": {
@@ -11937,9 +11937,9 @@ var MASTER_DRUG_DB = [
         "note": "（記載なし）"
       },
       "ハムスター": {
-        "lo": null,
-        "hi": null,
-        "note": "（記載なし）"
+        "lo": 1,
+        "hi": 1,
+        "note": "1mg/kg SC sid 1週間に5回を3週続ける（腎毒性に注意）"
       }
     },
     "memo": "ポリエン系。真菌細胞膜エルゴステロールに結合し殺菌的に作用。腎毒性・肝毒性あり。生理食塩水に溶解しない（5%ブドウ糖使用）。合計量7-25mgの範囲で。",
@@ -13439,11 +13439,11 @@ var MASTER_DRUG_DB = [
   "species": {
     "犬": { "lo": 0.2, "hi": 0.5, "note": "0.2-0.5mg/kg q6-8h PO" },
     "猫": { "lo": 0.2, "hi": 0.5, "note": "0.2-0.5mg/kg q6-8h PO" },
-    "ウサギ": { "lo": null, "hi": null, "note": "（記載なし）" },
-    "フェレット": { "lo": null, "hi": null, "note": "（記載なし）" },
-    "モルモット": { "lo": null, "hi": null, "note": "（記載なし）" },
-    "ハリネズミ": { "lo": null, "hi": null, "note": "（記載なし）" },
-    "ハムスター": { "lo": null, "hi": null, "note": "（記載なし）" }
+    "ウサギ": { "lo": 0.2, "hi": 1.05, "note": "0.2-1.05mg/kg PO,SC bid-qid" },
+    "フェレット": { "lo": 0.2, "hi": 1, "note": "0.2-1mg/kg PO,SC bid-qid" },
+    "モルモット": { "lo": 0.2, "hi": 1, "note": "0.2-1mg/kg PO,IM,SC bid（消化器うっ滞に使用する）" },
+    "ハリネズミ": { "lo": 0.2, "hi": 0.5, "note": "0.2-0.5mg/kg PO,SC bid（制吐作用がある）" },
+    "ハムスター": { "lo": 0.2, "hi": 1, "note": "0.2-1mg/kg PO,IM,SC bid（消化器うっ滞に使用する）" }
   },
   "memo": "記載なし",
   "route": "oral",
@@ -13479,11 +13479,11 @@ var MASTER_DRUG_DB = [
   "species": {
     "犬": { "lo": 10, "hi": 10, "note": "10mg/kg q6-8h PO" },
     "猫": { "lo": 10, "hi": 10, "note": "10mg/kg q6-8h PO" },
-    "ウサギ": { "lo": null, "hi": null, "note": "（記載なし）" },
-    "フェレット": { "lo": null, "hi": null, "note": "（記載なし）" },
-    "モルモット": { "lo": null, "hi": null, "note": "（記載なし）" },
-    "ハリネズミ": { "lo": null, "hi": null, "note": "（記載なし）" },
-    "ハムスター": { "lo": null, "hi": null, "note": "（記載なし）" }
+    "ウサギ": { "lo": 5, "hi": 10, "note": "5-10mg/kg PO,IV,IM,SC bid-tid" },
+    "フェレット": { "lo": 10, "hi": 10, "note": "10mg/kg PO,IV,IM,SC tid" },
+    "モルモット": { "lo": 5, "hi": 10, "note": "5-10mg/kg PO,IV,IM,SC bid-qid" },
+    "ハリネズミ": { "lo": 10, "hi": 10, "note": "10mg/kg PO tid（胃潰瘍に使用する）" },
+    "ハムスター": { "lo": 5, "hi": 10, "note": "5-10mg/kg PO,IM,SC bid-tid（食道炎，胃，十二指腸潰瘍に使用する）" }
   },
   "memo": "記載なし",
   "route": "oral",
@@ -13539,11 +13539,11 @@ var MASTER_DRUG_DB = [
   "species": {
     "犬": { "lo": 0.1, "hi": 0.2, "note": "初回0.2mg/kg、維持0.1mg/kg SID PO" },
     "猫": { "lo": 0.05, "hi": 0.1, "note": "0.05-0.1mg/kg eod-SID PO" },
-    "ウサギ": { "lo": null, "hi": null, "note": "（記載なし）" },
-    "フェレット": { "lo": null, "hi": null, "note": "（記載なし）" },
-    "モルモット": { "lo": null, "hi": null, "note": "（記載なし）" },
-    "ハリネズミ": { "lo": null, "hi": null, "note": "（記載なし）" },
-    "ハムスター": { "lo": null, "hi": null, "note": "（記載なし）" }
+    "ウサギ": { "lo": 0.2, "hi": 0.2, "note": "0.2mg/kg PO,SC sid" },
+    "フェレット": { "lo": 0.1, "hi": 0.2, "note": "0.1-0.2mg/kg PO" },
+    "モルモット": { "lo": 0.2, "hi": 0.2, "note": "0.2mg/kg PO,SC sid" },
+    "ハリネズミ": { "lo": 0.2, "hi": 0.2, "note": "0.2mg/kg PO,SC sid" },
+    "ハムスター": { "lo": 0.2, "hi": 0.2, "note": "0.2mg/kg PO sid" }
   },
   "memo": "記載なし",
   "route": "oral",
@@ -13579,7 +13579,7 @@ var MASTER_DRUG_DB = [
   "species": {
     "犬": { "lo": 0.07, "hi": 0.15, "note": "抗炎症：0.07-0.15mg/kg q12-24h PO" },
     "猫": { "lo": null, "hi": null, "note": "（記載なし）" },
-    "ウサギ": { "lo": null, "hi": null, "note": "（記載なし）" },
+    "ウサギ": { "lo": 0.5, "hi": 2, "note": "0.5-2mg/kg PO,SC bid（胃潰瘍に注意する）" },
     "フェレット": { "lo": null, "hi": null, "note": "（記載なし）" },
     "モルモット": { "lo": null, "hi": null, "note": "（記載なし）" },
     "ハリネズミ": { "lo": null, "hi": null, "note": "（記載なし）" },
@@ -13659,11 +13659,11 @@ var MASTER_DRUG_DB = [
   "species": {
     "犬": { "lo": 2, "hi": 4, "note": "2-4mg/kg q8h PO" },
     "猫": { "lo": 2, "hi": 4, "note": "2-4mg/kg q8h PO" },
-    "ウサギ": { "lo": null, "hi": null, "note": "（記載なし）" },
-    "フェレット": { "lo": null, "hi": null, "note": "（記載なし）" },
+    "ウサギ": { "lo": 2, "hi": 2, "note": "2mg/kg PO,SC q8-12h" },
+    "フェレット": { "lo": 0.5, "hi": 2, "note": "0.5-2mg/kg PO,IM,SC q8-12h" },
     "モルモット": { "lo": null, "hi": null, "note": "（記載なし）" },
     "ハリネズミ": { "lo": null, "hi": null, "note": "（記載なし）" },
-    "ハムスター": { "lo": null, "hi": null, "note": "（記載なし）" }
+    "ハムスター": { "lo": 1, "hi": 2, "note": "1-2mg/kg PO,SC bid" }
   },
   "memo": "記載なし",
   "route": "oral",
@@ -13679,11 +13679,11 @@ var MASTER_DRUG_DB = [
   "species": {
     "犬": { "lo": 5, "hi": 20, "note": "5-20mg/kg/day PO" },
     "猫": { "lo": 5, "hi": 5, "note": "5mg/kg/day PO 高用量で網膜障害リスク" },
-    "ウサギ": { "lo": null, "hi": null, "note": "（記載なし）" },
-    "フェレット": { "lo": null, "hi": null, "note": "（記載なし）" },
-    "モルモット": { "lo": null, "hi": null, "note": "（記載なし）" },
-    "ハリネズミ": { "lo": null, "hi": null, "note": "（記載なし）" },
-    "ハムスター": { "lo": null, "hi": null, "note": "（記載なし）" }
+    "ウサギ": { "lo": 5, "hi": 20, "note": "5-20mg/kg PO,SC bid（パスツレラ症ほか. 半減期2時間. 乳汁中に排泄される）" },
+    "フェレット": { "lo": 5, "hi": 10, "note": "5-10mg/kg PO,SC bid（もしくは, 10~20 mg/kgで投与する）" },
+    "モルモット": { "lo": 5, "hi": 15, "note": "5-15mg/kg PO,SC bid" },
+    "ハリネズミ": { "lo": 5, "hi": 10, "note": "5-10mg/kg PO,SC bid" },
+    "ハムスター": { "lo": 5, "hi": 10, "note": "5-10mg/kg PO,SC bid" }
   },
   "memo": "記載なし",
   "route": "oral",

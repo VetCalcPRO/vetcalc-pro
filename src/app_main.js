@@ -352,14 +352,22 @@ function wasEdited(d){
 }
 
 //========== CALC ==========
+// mL表示の丸め（v54）：1 mL未満は注射器（1 mLシリンジ）で測れる0.01 mL刻みに四捨五入。
+// 0.005 mL未満は「<0.01」。1 mL以上は従来どおり小数第2位。
+function fmtMl(x){
+  if(!(x>0)) return x.toFixed(2);
+  if(x<0.005-1e-9) return '<0.01';
+  if(x<1) return (Math.round(x*100+1e-6)/100).toFixed(2);
+  return x.toFixed(2);
+}
 function calcML(d, sp, w, mode){
   sp=sp||st.sp; w=w||st.w; mode=mode||st.mode;
   if(!d||!d.species) return null;
   var s=getSpData(d, sp, mode);
   if(s.lo!=null && d.conc!=null && d.conc>0){
     var hiVal = s.hi!=null ? s.hi : s.lo;
-    var lo=(w*s.lo/d.conc).toFixed(2);
-    var hi=(w*hiVal/d.conc).toFixed(2);
+    var lo=fmtMl(w*s.lo/d.conc);
+    var hi=fmtMl(w*hiVal/d.conc);
     return lo===hi ? lo+' mL' : lo+'〜'+hi+' mL';
   }
   return null;
@@ -1882,6 +1890,43 @@ function calcTabletSplit(needMg, tabletMg){
   return best;
 }
 
+// 錠数の表示（TAB1）：一番小さい分割（1/8錠）でも上限を超える量のときは錠数を出さず
+// 「1/8錠未満」とする。超えない時は従来どおり。カード・Nurse・プロトコル・指示書で共通。
+var TAB_MIN_FRAC = 1/8;
+function tabletLabel(mgLo, mgHi, tmg){
+  var upper = Math.max(mgLo, mgHi);
+  function one(need){
+    if(tmg*TAB_MIN_FRAC > upper*(1+1e-9)) return {under:true, label:'1/8錠未満'};
+    var sp = calcTabletSplit(need, tmg);
+    return {under:false, label:sp.label};
+  }
+  var a = one(mgLo);
+  var b = mgLo !== mgHi ? one(mgHi) : null;
+  if(!b || b.label === a.label) return a.label;
+  return a.label + '〜' + b.label;
+}
+function fmtMgNeed(x){ return x.toFixed(3).replace(/\.?0+$/, ''); }
+// 戻り値: {tabRows, tabletv, mgv} / 錠剤でない・用量なしは null
+function calcTabletDisplay(d, sp, w, mode){
+  if(!d || !d.species) return null;
+  mode = mode || getRoute(d);
+  if(mode !== 'oral') return null;
+  var tabletMgs = parseTabletMg(d.concText);
+  if(!tabletMgs.length) return null;
+  var s = getSpData(d, sp, mode);
+  if(s.lo == null) return null;
+  var hiV = s.hi != null ? s.hi : s.lo;
+  var mgLo = w * s.lo, mgHi = w * hiV;
+  var mgv = mgLo === mgHi ? fmtMgNeed(mgLo) + ' mg' : fmtMgNeed(mgLo) + '〜' + fmtMgNeed(mgHi) + ' mg';
+  var tabRows = tabletMgs.map(function(tmg){
+    var label = tabletLabel(mgLo, mgHi, tmg);
+    if(label === '1/8錠未満') label += '（必要 ' + mgv + '）';
+    return { mg: tmg, label: label };
+  });
+  var tabletv = tabRows.map(function(r){ return r.mg + 'mg錠: ' + r.label; }).join(' / ');
+  return { tabRows: tabRows, tabletv: tabletv, mgv: mgv };
+}
+
 function buildDoseHtml(d, sp, w, mode, style) {
   // style: 'card' | 'detail' | 'proto'
   style = style || 'card';
@@ -1889,11 +1934,7 @@ function buildDoseHtml(d, sp, w, mode, style) {
   var s = getSpData(d, sp, mode);
   var hiV = s.hi != null ? s.hi : s.lo;
   var mclass = mode === 'injectable' ? 'inj' : mode === 'oral' ? 'ora' : 'top';
-  var mlv = null, mgv = null, tabletv = null;
-
-  // 錠剤判定: oralかつconcTextに規格mgがある（ml/% 表記なし）
-  var tabletMgs = (mode === 'oral') ? parseTabletMg(d.concText) : [];
-  var isTablet = tabletMgs.length > 0;
+  var mlv = null, mgv = null, tabletv = null, tabRows = null;
 
   if (s.lo != null) {
     var mgLo = w * s.lo, mgHi = w * hiV;
@@ -1901,23 +1942,16 @@ function buildDoseHtml(d, sp, w, mode, style) {
       ? mgLo.toFixed(3).replace(/\.?0+$/, '') + ' mg'
       : mgLo.toFixed(3).replace(/\.?0+$/, '') + '〜' + mgHi.toFixed(3).replace(/\.?0+$/, '') + ' mg';
 
-    if(isTablet){
-      // 錠剤: 全規格について分割を計算
-      var tabRows = tabletMgs.map(function(tmg){
-        var splitLo = calcTabletSplit(mgLo, tmg);
-        var splitHi = mgLo !== mgHi ? calcTabletSplit(mgHi, tmg) : null;
-        var label = splitHi && splitHi.label !== splitLo.label
-          ? splitLo.label + '〜' + splitHi.label
-          : splitLo.label;
-        return { mg: tmg, label: label };
-      });
-      tabletv = tabRows.map(function(r){ return r.mg + 'mg錠: ' + r.label; }).join(' / ');
+    var td = calcTabletDisplay(d, sp, w, mode);
+    if (td) {
+      tabRows = td.tabRows;
+      tabletv = td.tabletv;
     } else if (d.conc != null && d.conc > 0) {
-      var lo = (w * s.lo / d.conc), hi = (w * hiV / d.conc);
-      mlv = lo === hi ? lo.toFixed(2) + ' mL' : lo.toFixed(2) + '〜' + hi.toFixed(2) + ' mL';
+      var lo = fmtMl(w * s.lo / d.conc), hi = fmtMl(w * hiV / d.conc);
+      mlv = lo === hi ? lo + ' mL' : lo + '〜' + hi + ' mL';
     }
   }
-  return { mlv: mlv, mgv: mgv, tabletv: tabletv, tabRows: (typeof tabRows!=='undefined'?tabRows:null), note: s.note || null, mclass: mclass };
+  return { mlv: mlv, mgv: mgv, tabletv: tabletv, tabRows: tabRows, note: s.note || null, mclass: mclass };
 }
 
 // 規格×錠数グリッドのHTML生成（カード・詳細モーダル共通）
@@ -3388,6 +3422,7 @@ function buildInstructionText(drugList, sp, w){
     var routeLabel = route==='injectable'?'注射':route==='oral'?'内服':'外用';
     lines.push('■ ' + d.name.replace(/\n/g,' '));
     if(dz.mlv) lines.push('  投与量: ' + dz.mlv + (dz.mgv ? '  （' + dz.mgv + '）' : ''));
+    else if(dz.tabletv) lines.push('  投与量: ' + dz.tabletv + (dz.mgv ? '  （' + dz.mgv + '）' : ''));
     else if(dz.note) lines.push('  用量: 参照メモ');
     if(d.concText && d.concText !== '記載なし') lines.push('  濃度: ' + d.concText);
     lines.push('  投与経路: ' + routeLabel);
@@ -3581,12 +3616,15 @@ function renderProtoRun(){
     if(!d) continue;
     var dRoute = getRoute(d);
     var valCls = dRoute==='injectable'?'':'oral'===dRoute?' oral':' top';
-    var ml = calcML(d, sp, w, dRoute);
+    var tabD = calcTabletDisplay(d, sp, w, dRoute);
+    var ml = tabD ? null : calcML(d, sp, w, dRoute);
     var mg = calcMG(d, sp, w, dRoute);
     var sp2 = d.species[sp]||{};
     var valHtml = '';
-    if(ml){
-      valHtml = '<div class="proto-drug-val'+valCls+'">'+ml+'</div>';
+    if(tabD){
+      valHtml = '<div class="proto-drug-val'+valCls+'" style="font-size:13px;text-align:right">'+tabD.tabRows.map(function(r){ return esc(r.mg+'mg錠: '+r.label); }).join('<br>')+'</div>';
+    } else if(ml){
+      valHtml = '<div class="proto-drug-val'+valCls+'">'+esc(ml)+'</div>';
     } else if(mg){
       valHtml = '<div class="proto-drug-val'+valCls+'" style="font-size:13px">'+mg+'</div>';
     } else if(sp2.note){
@@ -3627,10 +3665,11 @@ function printProto(){
   for(var i=0;i<drugs.length;i++){
     var d = DRUGS.find(function(x){ return x && x.name===drugs[i]; });
     if(!d) continue;
-    var ml = calcML(d,sp,w);
+    var tabD = calcTabletDisplay(d,sp,w);
+    var ml = tabD ? null : calcML(d,sp,w);
     var mg = calcMG(d,sp,w);
     var sp2 = d.species[sp]||{};
-    var val = ml || mg || (sp2.note ? sp2.note.split("\n")[0].substring(0,30) : '—');
+    var val = (tabD ? tabD.tabletv : null) || ml || mg || (sp2.note ? sp2.note.split("\n")[0].substring(0,30) : '—');
     rows += '<div class="proto-print-row">'
       +'<span>'+esc(d.name.replace(/\n/g,' '))+'</span>'
       +'<span style="font-weight:700">'+esc(val)+'</span>'
@@ -3863,7 +3902,8 @@ function easyCalc(){
 
   var sp_data = d.species[easySt.sp]||{};
   var easyRoute = getRoute(d);
-  var ml = calcML(d, easySt.sp, easySt.w, easyRoute);
+  var tabD = calcTabletDisplay(d, easySt.sp, easySt.w, easyRoute);
+  var ml = tabD ? null : calcML(d, easySt.sp, easySt.w, easyRoute);
   var mg = calcMG(d, easySt.sp, easySt.w, easyRoute);
   var note = sp_data.note || '';
 
@@ -3872,7 +3912,10 @@ function easyCalc(){
   html += '<div class="easy-result-drug">'+esc(d.name.replace(/\n/g,' '))+'</div>';
   if(d.concText) html += '<div class="easy-result-conc">濃度: '+esc(d.concText)+'</div>';
 
-  if(ml){
+  if(tabD){
+    html += '<div class="easy-result-ml" style="font-size:22px;line-height:1.5">'+tabD.tabRows.map(function(r){ return esc(r.mg+'mg錠: '+r.label); }).join('<br>')+'</div>';
+    html += '<div class="easy-result-mg">（'+esc(tabD.mgv)+'）</div>';
+  } else if(ml){
     var mlNum = ml.replace(' mL','').replace('〜','~');
     html += '<div class="easy-result-ml">'+esc(mlNum)+'<em>mL</em></div>';
     if(mg) html += '<div class="easy-result-mg">（'+esc(mg)+'）</div>';

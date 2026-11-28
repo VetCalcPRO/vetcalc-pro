@@ -352,7 +352,7 @@ function wasEdited(d){
 }
 
 //========== CALC ==========
-// mL表示の丸め（v54）：1 mL未満は注射器（1 mLシリンジ）で測れる0.01 mL刻みに四捨五入。
+// mL表示の丸め（v55）：1 mL未満は注射器（1 mLシリンジ）で測れる0.01 mL刻みに四捨五入。
 // 0.005 mL未満は「<0.01」。1 mL以上は従来どおり小数第2位。
 function fmtMl(x){
   if(!(x>0)) return x.toFixed(2);
@@ -1302,10 +1302,10 @@ var TOX_DB = [
 var toxOpenIdx = -1;
 function toxRender(){ toxFilter(); }
 function toxFilter(){
-  var q = (document.getElementById('toxSearch').value||'').toLowerCase();
+  var q = foldKana(document.getElementById('toxSearch').value);
   toxOpenIdx = -1;
   var filtered = TOX_DB.filter(function(t){
-    return !q || t.name.toLowerCase().includes(q) || t.tags.some(function(tag){ return tag.toLowerCase().includes(q); });
+    return !q || foldKana(t.name).includes(q) || t.tags.some(function(tag){ return foldKana(tag).includes(q); });
   });
   document.getElementById('toxList').innerHTML = filtered.map(function(t){
     var i = TOX_DB.indexOf(t);
@@ -1963,13 +1963,20 @@ function buildTabGridRows(tabRows){
 }
 
 //========== RENDER ==========
+// 検索用の文字そろえ（v55）：全角半角（NFKC）・大文字小文字・ひらがな→カタカナ
+// 例：「ぺリアクチン」（DBの名前にひらがなの「ぺ」）も「ペリアクチン」「ぺりあくちん」で出る
+function foldKana(s){
+  s = String(s == null ? '' : s);
+  if(s.normalize) s = s.normalize('NFKC');
+  return s.toLowerCase().replace(/[ぁ-ゖ]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) + 0x60); });
+}
 function drugMatchesQuery(d, q){
   if(!q) return true;
   if(!d || !d.name) return false;
-  var lq = String(q).toLowerCase();
-  if(d.name.toLowerCase().indexOf(lq)>=0) return true;
-  if(d.category && String(d.category).toLowerCase().indexOf(lq)>=0) return true;
-  if(Array.isArray(d.alias) && d.alias.some(function(a){ return String(a).toLowerCase().indexOf(lq)>=0; })) return true;
+  var lq = foldKana(q);
+  if(foldKana(d.name).indexOf(lq)>=0) return true;
+  if(d.category && foldKana(d.category).indexOf(lq)>=0) return true;
+  if(Array.isArray(d.alias) && d.alias.some(function(a){ return foldKana(a).indexOf(lq)>=0; })) return true;
   return false;
 }
 // 現在の絞り込み（投与経路・動物種・カテゴリ）を無視し、DB全体に該当薬剤が存在するか判定
@@ -3716,11 +3723,11 @@ function setProtoSpecies(sp){
 }
 
 function renderProtoDrugPicker(q){
-  q = (q||'').toLowerCase();
+  q = foldKana(q);
   var out = '';
   for(var i=0;i<DRUGS.length;i++){
     var d=DRUGS[i]; if(!d) continue;
-    if(q && d.name.toLowerCase().indexOf(q)<0 && (d.category||'').toLowerCase().indexOf(q)<0) continue;
+    if(q && foldKana(d.name).indexOf(q)<0 && foldKana(d.category).indexOf(q)<0) continue;
     var sel = pickerSelected[d.name] ? true : false;
     out += '<div class="drug-pick-row" onclick="togglePickDrug('+i+')" id="pick_'+i+'">'
       +'<div style="width:22px;height:22px;border-radius:6px;border:2px solid '+(sel?'var(--ac)':'var(--bd)')+';background:'+(sel?'var(--ac)':'transparent')+';flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px">'+(sel?'✓':'')+'</div>'

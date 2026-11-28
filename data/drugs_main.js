@@ -654,7 +654,7 @@ var MASTER_DRUG_DB = [
   {
     "name": "D-マンニトール（マンニトール）60g/300ml",
     "category": "循環器",
-    "conc": 0.2,
+    "conc": 200,
     "concText": "60g/300ml",
     "species": {
       "犬": {

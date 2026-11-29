@@ -302,7 +302,8 @@ var CONC_FIXES = [
   // v52
   ['drug_208', 0.005, 0.25], // ジゴキシン 0.25mg錠（上の 0.05→0.005 の後に続けて当てる）
   // v55
-  ['drug_013', 0.2,   200]   // マンニトール：表示（200 mg/mL）と単位をそろえる（用量が空なので計算への影響なし）
+  ['drug_013', 0.2,   200],  // マンニトール：表示（200 mg/mL）と単位をそろえる（用量が空なので計算への影響なし）
+  ['drug_082', null,  100]   // アスコルビン酸：院内の製剤（100 mg/mL 注射剤）
 ];
 // 薬剤DBから消した薬：値を編集していない端末からだけ消す（直した後の値と完全一致した時だけ）
 var REMOVED_DRUGS = [
@@ -2444,7 +2445,8 @@ function openDetail(idx){
     +'<button class="bsec d" onclick="deleteDrug('+idx+')">🗑 削除</button>'
     +'</div>';
   var rxWidget='';
-  if(activeRoute==='oral'){
+  // 必要錠数計算は錠剤の薬だけに出す（液剤・粉・カプセル・濃度なしは出さない）（v55）
+  if(activeRoute==='oral' && parseTabletMg(d.concText).length && !isPowderDrug(d)){
     rxWidget='<div class="rx-calc">'
       +'<div class="rx-calc-ttl">💊 必要錠数計算</div>'
       +'<div class="rx-calc-row">'

@@ -4874,8 +4874,8 @@ var MASTER_DRUG_DB = [
   {
     "name": "アスコルビン酸",
     "category": "ビタミン・補液",
-    "conc": null,
-    "concText": "記載なし",
+    "conc": 100,
+    "concText": "100mg/mL（注射剤）",
     "species": {
       "犬": {
         "lo": null,
@@ -13717,8 +13717,8 @@ var MASTER_DRUG_DB = [
   "conc": 0.1,
   "concText": "100μg/錠",
   "species": {
-    "犬": { "lo": null, "hi": null, "note": "100-200μg SID PO" },
-    "猫": { "lo": null, "hi": null, "note": "50-100μg SID PO" },
+    "犬": { "lo": null, "hi": null, "note": "100-200μg/頭 SID PO" },
+    "猫": { "lo": null, "hi": null, "note": "50-100μg/頭 SID PO" },
     "ウサギ": { "lo": null, "hi": null, "note": "（記載なし）" },
     "フェレット": { "lo": null, "hi": null, "note": "（記載なし）" },
     "モルモット": { "lo": null, "hi": null, "note": "（記載なし）" },

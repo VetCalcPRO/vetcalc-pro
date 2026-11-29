@@ -9,6 +9,8 @@ const ASSETS = [
   './src/app_ui.js',
   './manifest.json'
 ];
+// 集計用。取れなくても install を止めない（広告ブロッカー等で弾かれた端末でも更新できるように）
+const OPTIONAL = ['./src/gc.js', './src/count.v5.js'];
 
 // インストール時：全アセットをキャッシュ
 // ※ skipWaiting()を削除 → 更新通知を出してからユーザー操作で切り替える
@@ -24,7 +26,13 @@ self.addEventListener('install', e => {
             return cache.put(url, res);
           })
         )
-      );
+      ).then(() => Promise.all(
+        OPTIONAL.map(url =>
+          fetch(url, { cache: 'reload' }).then(res => {
+            if (res.ok) return cache.put(url, res);
+          }).catch(() => {})
+        )
+      ));
     })
   );
 });

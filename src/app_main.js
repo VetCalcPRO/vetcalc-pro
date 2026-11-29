@@ -1947,6 +1947,7 @@ function drugExistsAnywhere(q){
 }
 
 function render(){
+  try{ if(window.vcpGcSp) vcpGcSp(st.sp); }catch(e){}
   var g = document.getElementById('grid');
   g.className = szCfg.minW>=320 ? 'g1' : 'g2';
   var q = st.q.toLowerCase();

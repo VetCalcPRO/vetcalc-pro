@@ -2511,7 +2511,7 @@ function buildSpFields(prefix, d){
     out+='<div class="sprow"><label>'+esc(sp)+'</label>'
       +'<input class="fi sm" id="'+prefix+'lo_'+sp+'" type="number" step="any" placeholder="最小" value="'+(s.lo!=null?s.lo:'')+'"> '
       +'<input class="fi sm" id="'+prefix+'hi_'+sp+'" type="number" step="any" placeholder="最大" value="'+(s.hi!=null?s.hi:'')+'"></div>'
-      +'<div style="margin-bottom:6px"><input class="fi" style="font-size:12px" id="'+prefix+'nt_'+sp+'" placeholder="備考" value="'+esc(s.note||'')+'"></div>';
+      +'<div style="margin-bottom:6px"><textarea class="fi" style="font-size:12px;resize:vertical" rows="'+Math.min(6,Math.max(2,String(s.note||'').split('\n').length))+'" id="'+prefix+'nt_'+sp+'" placeholder="備考">'+esc(s.note||'')+'</textarea></div>';
   }
   return out;
 }
@@ -2531,8 +2531,19 @@ function readSpFields(prefix){
 }
 
 //========== EDIT SHEET ==========
+// 編集画面を開いた時の入力値と投与経路モード（変えた項目だけを保存するため）
+var editInit = null, editMode = null;
+function editFormValues(){
+  var v = {};
+  ['eName','eConc','eConcT','eMemo','eCat','eRoute'].forEach(function(id){ v[id] = document.getElementById(id).value; });
+  for(var i=0;i<SPECIES.length;i++){
+    ['lo_','hi_','nt_'].forEach(function(k){ var el = document.getElementById('e'+k+SPECIES[i]); v['e'+k+SPECIES[i]] = el ? el.value : ''; });
+  }
+  return v;
+}
 function openEdit(idx){
   editIdx=idx; var d=DRUGS[idx];
+  refreshCatOptions(); // 選択肢を作り直すと選択が先頭に戻るので、値を入れる前に作る
   document.getElementById('eName').value=d.name.replace(/\n/g,' ');
   document.getElementById('eConc').value=d.conc!=null?d.conc:'';
   document.getElementById('eConcT').value=d.concText||'';
@@ -2540,26 +2551,52 @@ function openEdit(idx){
   document.getElementById('eCat').value=d.category;
   document.getElementById('eRoute').value=getRoute(d); // 配列routeの場合はgetRouteで現在modeを取得
   document.getElementById('eSpFields').innerHTML=buildSpFields('e',d);
-  refreshCatOptions();
+  editMode = st.mode;
+  editInit = editFormValues();
   closeAll();
   setTimeout(function(){openSheet('shEdit');},80);
 }
+// 編集した動物種の値を、表示していたのと同じ場所（経路別の入れ子 or フラット）へ書き戻す。getSpData と同じ判定
+function applySpEdit(d, sp, v, cLo, cHi, cNt){
+  if(!d.species) d.species = {};
+  var s = d.species[sp];
+  if(!s || typeof s !== 'object') s = d.species[sp] = {};
+  var m = editMode || st.mode;
+  var tgt = s, noteTgt = s;
+  if(s[m] && typeof s[m]==='object' && s[m].lo !== undefined && s[m].lo !== null){ tgt = s[m]; noteTgt = s[m]; }
+  else if(s[m] && typeof s[m]==='object' && s[m].note){ noteTgt = s[m]; }
+  if(cLo || cHi){
+    var lo = v['elo_'+sp], hi = v['ehi_'+sp];
+    var loN = lo==='' ? null : parseFloat(lo);
+    var hiN = hi==='' ? null : parseFloat(hi);
+    if(loN!=null && hiN==null) hiN = loN;
+    tgt.lo = loN; tgt.hi = hiN;
+  }
+  if(cNt){ var nt = v['ent_'+sp].trim(); noteTgt.note = nt || null; }
+}
 function saveEdit(){
   var d=DRUGS[editIdx];
-  var oldName=d.name;
-  d.name=document.getElementById('eName').value.trim();
-  d.category=document.getElementById('eCat').value;
-  d.route=document.getElementById('eRoute').value;
-  d.concText=document.getElementById('eConcT').value.trim();
-  var cv=document.getElementById('eConc').value;
-  d.conc=cv===''?null:parseFloat(cv);
-  var mv=document.getElementById('eMemo').value.trim();
-  d.memo=mv||'記載なし';
-  d.species=readSpFields('e');
-  // route変更を専用ストレージにも保存（DRUGSリセット後も維持される）
-  // IDベース管理: 名前が変わってもIDは不変なので設定が引き継がれる
-  routeOverrides[d.id || d.name] = d.route;
-  saveRoutes();
+  var now = editFormValues(), was = editInit || {};
+  var changed = function(id){ return now[id] !== was[id]; };
+  var any = false;
+  for(var k in now){ if(changed(k)){ any = true; break; } }
+  if(!any){ closeAll(); toast('変更はありません'); return; }
+  if(changed('eName')) d.name = now.eName.trim();
+  if(changed('eCat')) d.category = now.eCat;
+  if(changed('eConcT')) d.concText = now.eConcT.trim();
+  if(changed('eConc')) d.conc = now.eConc==='' ? null : parseFloat(now.eConc);
+  if(changed('eMemo')) d.memo = now.eMemo.trim() || '記載なし';
+  if(changed('eRoute')){
+    // 経路を変えた時だけ書き換える（複数経路の薬を、開いただけで1つに減らさない）
+    d.route = now.eRoute;
+    routeOverrides[d.id || d.name] = d.route;
+    saveRoutes();
+  }
+  for(var i=0;i<SPECIES.length;i++){
+    var sp = SPECIES[i];
+    var cLo = changed('elo_'+sp), cHi = changed('ehi_'+sp), cNt = changed('ent_'+sp);
+    if(cLo || cHi || cNt) applySpEdit(d, sp, now, cLo, cHi, cNt);
+  }
   if(!d.id) d.id = 'drug_' + String(editIdx+1).padStart(3,'0');
   saveData(); renderTabs(); render(); closeAll(); toast('保存しました ✓');
 }

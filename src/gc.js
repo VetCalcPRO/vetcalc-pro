@@ -91,14 +91,25 @@
     if(m) once('drug-' + m.id, m.name); else once('drug-own', '自作の薬');
   });
 
-  // 薬の追加・編集：したかどうかだけ（中身は送らない）
+  // 薬の追加・編集：したかどうかだけ（中身は送らない）。実際に増えた・変わった時だけ数える
+  function wrapSave(fn, snap, path, title){
+    var orig = window[fn];
+    if(typeof orig !== 'function') return;
+    window[fn] = function(){
+      var b = null;
+      try{ b = snap(); }catch(e){}
+      var r = orig.apply(this, arguments);
+      try{ if(b !== null && snap() !== b) once(path, title); }catch(e){}
+      return r;
+    };
+  }
   wrap('openEasyAdd', function(){ once('add-open', '追加画面を開いた'); });
-  wrap('eaCommit',    function(){ once('add-saved', '薬を追加した'); });
-  wrap('saveAdd',     function(){ once('add-saved', '薬を追加した'); });
-  wrap('saveEdit',    function(){ once('edit-saved', '薬を編集した'); });
+  wrapSave('eaCommit', function(){ return DRUGS.length; }, 'add-saved', '薬を追加した');
+  wrapSave('saveAdd',  function(){ return DRUGS.length; }, 'add-saved', '薬を追加した');
+  wrapSave('saveEdit', function(){ return JSON.stringify(DRUGS[editIdx]); }, 'edit-saved', '薬を編集した');
 
   // 検索：検索した文字は送らない。
-  //   見つかった／登録はあるが条件で非表示／見つからない、の件数だけを送る。
+  //   見つかった／登録はあるが条件で非表示／見つからない、をそれぞれセッション1回だけ送る。
   //   見つからない時、下の「未収録の薬の候補」に合えば、その番号だけを送る（一覧に無い文字は何も送らない）
   var WANT = [
     ['ponazuril','ポナズリル',['ポナズリル','ponazuril','マーキス']],
@@ -185,21 +196,17 @@
     }
     return null;
   }
-  var qTimer = null, lastQ = '';
+  var qTimer = null;
   function checkSearch(){
     if(!window.st || st.mode === 'calc') return;
     var raw = String(st.q || '');
     var q = norm(raw);
     if(q.length < 2) return;
-    // 打ち足し・打ち消しの途中は同じ検索とみなす（同じ探し物を何度も数えない）
-    var same = lastQ && (q.indexOf(lastQ) === 0 || lastQ.indexOf(q) === 0);
-    lastQ = q;
-    var shown = document.querySelectorAll('#grid [data-i]').length;
-    if(shown > 0){ if(!same) hit({path: 'search-hit', title: '検索：見つかった', event: true, referrer: ''}); return; }
+    if(document.querySelectorAll('#grid [data-i]').length > 0){ once('search-hit', '検索：見つかった'); return; }
     var exists = false;
     try{ exists = typeof window.drugExistsAnywhere === 'function' && drugExistsAnywhere(raw.trim()); }catch(e){}
-    if(exists){ if(!same) hit({path: 'search-hidden', title: '検索：登録はあるが条件で非表示', event: true, referrer: ''}); return; }
-    if(!same) hit({path: 'search-miss', title: '検索：見つからない', event: true, referrer: ''});
+    if(exists){ once('search-hidden', '検索：登録はあるが条件で非表示'); return; }
+    once('search-miss', '検索：見つからない');
     var w = wantOf(q);
     if(w) once('want-' + w[0], w[1]);
   }

@@ -17,18 +17,20 @@ const OPTIONAL = ['./src/gc.js', './src/count.v5.js'];
 self.addEventListener('install', e => {
   // cache.addAll()はブラウザのHTTPキャッシュ経由で古い内容を取得することがあるため、
   // {cache:'reload'}で明示的にネットワークから再取得する
+  // さらに push 直後は GitHub Pages が古い控えを返すことがあるので、取得する URL にだけ版を付ける（保存は元の URL）
+  const fresh = url => url + (url.indexOf('?') >= 0 ? '&' : '?') + 'sw=' + CACHE_NAME;
   e.waitUntil(
     caches.open(CACHE_NAME).then(cache => {
       return Promise.all(
         ASSETS.map(url =>
-          fetch(url, { cache: 'reload' }).then(res => {
+          fetch(fresh(url), { cache: 'reload' }).then(res => {
             if (!res.ok) throw new Error('fetch failed: ' + url);
             return cache.put(url, res);
           })
         )
       ).then(() => Promise.all(
         OPTIONAL.map(url =>
-          fetch(url, { cache: 'reload' }).then(res => {
+          fetch(fresh(url), { cache: 'reload' }).then(res => {
             if (res.ok) return cache.put(url, res);
           }).catch(() => {})
         )

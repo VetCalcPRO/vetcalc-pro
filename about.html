@@ -78,6 +78,22 @@
 </ul>
 <p>ご利用の際は、URLやアカウント名をご確認いただくことをおすすめします。</p>
 
+<h2>アクセス数の集計について</h2>
+<p>利用状況を知るために、<a href="https://www.goatcounter.com/" target="_blank" rel="noopener">GoatCounter</a> でアクセス数を数えています。送るのは、起動の回数（アプリ／ブラウザの別）、バージョン、切り替えた動物種、使った計算ツールや機能、開いた薬（データベースの薬は番号と名前、自分で追加した薬は「自作」とだけ）、検索で見つかったかどうか（見つからなかった時は、こちらで用意した未収録の薬の一覧に合った場合だけ、その薬の名前）、薬を追加・編集したかどうか、画面サイズ、参照元、ブラウザ・OS の種類です。体重・投与量・検索した文字・自分で入力した文字・保存データは送りません。Cookie は使わず、IP アドレスも保存されません。</p>
+<p><button id="gcToggle" type="button" class="btn-sub" style="cursor:pointer;font-size:0.9rem;"></button></p>
+<script>
+(function(){
+  var b = document.getElementById('gcToggle');
+  function off(){ try{ return localStorage.getItem('skipgc') === 't'; }catch(e){ return false; } }
+  function upd(){ b.textContent = off() ? 'この端末の集計：停止中（タップで再開）' : 'この端末の集計：有効（タップで停止）'; }
+  b.onclick = function(){
+    try{ if(off()) localStorage.removeItem('skipgc'); else localStorage.setItem('skipgc', 't'); }catch(e){}
+    upd();
+  };
+  upd();
+})();
+</script>
+
 <h2>免責事項</h2>
 <p>本ツールは参照補助を目的とした計算ツールであり、医療機器（SaMD）ではありません。すべての投与量は添付文書やフォーミュラリーと必ず照合の上、担当獣医師の責任において使用してください。</p>
 

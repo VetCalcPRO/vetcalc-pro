@@ -287,6 +287,7 @@ var DOSE_FIXES = [
 ];
 // [id, 旧conc, 新conc]
 var CONC_FIXES = [
+  ['drug_157', 0.4,  4],     // v55: ブレンダ 14mg/3.5mL = 4mg/mL（0.4mg/mL で液量が10倍に出ていた）
   ['drug_183', 1,    10],    // v51: イベルメクチン 1% = 10mg/mL
   ['drug_166', 5,    20],    // v51: ドブタミン 100mg/5mL = 20mg/mL
   ['drug_131', 500,  50],    // v51: チエナム 500mg/10mL
@@ -2073,6 +2074,7 @@ function drugExistsAnywhere(q){
 }
 
 function render(){
+  try{ if(window.vcpGcSp) vcpGcSp(st.sp); }catch(e){}
   var g = document.getElementById('grid');
   g.className = szCfg.minW>=320 ? 'g1' : 'g2';
   var q = st.q.toLowerCase();

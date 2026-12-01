@@ -1140,7 +1140,7 @@ var MASTER_DRUG_DB = [
       "犬": {
         "lo": 0.005,
         "hi": 0.015,
-        "note": "0.005-0.015mg/kg  q4-8h IV,IM,SC\n鎮痛0.03-0.04mg/kg SC　4-10時間おき"
+        "note": "0.005-0.015mg/kg  q4-8h IV,IM,SC\n鎮痛0.01-0.02mg/kg q4-12h IV,IM,SC"
       },
       "猫": {
         "lo": 0.005,
@@ -1560,7 +1560,7 @@ var MASTER_DRUG_DB = [
       "犬": {
         "lo": 5,
         "hi": 10,
-        "note": "麻酔導入　0.6-3mg/kg/hr CRI\n5-10mg/kg IM,SC"
+        "note": "鎮痛補助CRI　0.6-1.8mg/kg/hr（術中）\n5-10mg/kg IM,SC"
       },
       "猫": {
         "lo": 5,
@@ -4475,8 +4475,8 @@ var MASTER_DRUG_DB = [
         "note": "重症例30-40mg/kg 24hCRI\n軽症例2-6mg/kg/day程度"
       },
       "猫": {
-        "lo": 1,
-        "hi": 2,
+        "lo": null,
+        "hi": null,
         "note": "イヌに準ずる"
       },
       "ウサギ": {
@@ -4948,7 +4948,7 @@ var MASTER_DRUG_DB = [
       "フェレット": {
         "lo": 1,
         "hi": 2,
-        "note": "1-2mg(チアミン)/kg SC,IM"
+        "note": "1-2mg/kg SC,IM"
       },
       "ハリネズミ": {
         "lo": 1,
@@ -5252,7 +5252,7 @@ var MASTER_DRUG_DB = [
       "フェレット": {
         "lo": 1,
         "hi": 2,
-        "note": "1-2mg(チアミン)/kg SC,IM"
+        "note": "1-2mg/kg SC,IM"
       },
       "ハリネズミ": {
         "lo": 1,
@@ -5288,9 +5288,9 @@ var MASTER_DRUG_DB = [
         "note": "50-100mg/head q24h PO"
       },
       "ウサギ": {
-        "lo": 4,
-        "hi": 6,
-        "note": "4-6mg/kg IM 1回"
+        "lo": null,
+        "hi": null,
+        "note": "（記載なし）"
       },
       "モルモット": {
         "lo": null,
@@ -5298,14 +5298,14 @@ var MASTER_DRUG_DB = [
         "note": "（記載なし）"
       },
       "フェレット": {
-        "lo": 10,
-        "hi": 10,
-        "note": "10mg/kg IM 1回"
+        "lo": null,
+        "hi": null,
+        "note": "（記載なし）"
       },
       "ハリネズミ": {
-        "lo": 25,
-        "hi": 25,
-        "note": "25mg/kg IM"
+        "lo": null,
+        "hi": null,
+        "note": "（記載なし）"
       },
       "ハムスター": {
         "lo": null,

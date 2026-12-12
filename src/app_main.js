@@ -450,14 +450,20 @@ function calcML(d, sp, w, mode){
   }
   return null;
 }
+// mg（IU）の数値表示：0.01 未満は小数第3位で切ると「0 mg」になるので、有効数字2桁で出す
+function fmtMgVal(x){
+  if(!(x>0)) return (x||0).toFixed(3).replace(/\.?0+$/,'') || '0';
+  if(x>=0.01) return x.toFixed(3).replace(/\.?0+$/,'');
+  return parseFloat(x.toPrecision(2)).toFixed(8).replace(/\.?0+$/,'');
+}
 function calcMG(d, sp, w, mode){
   sp=sp||st.sp; w=w||st.w; mode=mode||st.mode;
   if(!d||!d.species) return null;
   var s=getSpData(d, sp, mode);
   if(s.lo==null) return null;
   var hiMg = s.hi!=null ? s.hi : s.lo;
-  var lo=(w*s.lo).toFixed(3).replace(/\.?0+$/,'');
-  var hi=(w*hiMg).toFixed(3).replace(/\.?0+$/,'');
+  var lo=fmtMgVal(w*s.lo);
+  var hi=fmtMgVal(w*hiMg);
   var u=' '+doseUnit(d);
   return lo===hi ? lo+u : lo+'〜'+hi+u;
 }
@@ -528,7 +534,7 @@ var CALC_TOOLS = [
   { id:'age',         tab:'📋 参照', icon:'📅', name:'年齢換算',        desc:'動物年齢 → 人間換算',         ready:true },
   { id:'toxdb',       tab:'📋 参照', icon:'☠️', name:'中毒DB',          desc:'原因物質検索',                ready:true },
   // CRI
-  { id:'cri_fentanyl',    tab:'💧 CRI', icon:'🔵', name:'フェンタニル',      desc:'5–45 μg/kg/h',         ready:true },
+  { id:'cri_fentanyl',    tab:'💧 CRI', icon:'🔵', name:'フェンタニル',      desc:'犬3–6・猫2–3 μg/kg/h',         ready:true },
   { id:'cri_morphine',    tab:'💧 CRI', icon:'🔵', name:'モルヒネ',          desc:'0.1 mg/kg/h（犬）',    ready:true },
   { id:'cri_ketamine',    tab:'💧 CRI', icon:'🟡', name:'ケタミン',          desc:'2–5 μg/kg/min',        ready:true },
   { id:'cri_lidocaine',   tab:'💧 CRI', icon:'⚪', name:'リドカイン',        desc:'50–100 μg/kg/min',     ready:true },
@@ -854,8 +860,8 @@ var ED_DRUGS = [
     { label:'5mg錠 1T（2mg/kg）', perDrop:0.05, dose2:2 }
   ]},
   { name:'アプシード',         dose:25,   note:'SID', rows:[
-    { label:'50mg/ml 原液',    perDrop:0.5  },
-    { label:'50mg/ml 2倍希釈', perDrop:0.25 }
+    { label:'50mg/ml 1ml＋希釈液4ml→計5ml',  perDrop:0.5  },
+    { label:'50mg/ml 1ml＋希釈液9ml→計10ml', perDrop:0.25 }
   ]}
 ];
 
@@ -1055,7 +1061,7 @@ function pregCalc(){
 var AGE_TABLE = {
   dog_sm: [
     {animal:'1ヶ月',human:1},{animal:'3ヶ月',human:5},{animal:'6ヶ月',human:9},{animal:'9ヶ月',human:13},
-    {animal:'1歳',human:17},{animal:'1歳6ヶ月',human:20},{animal:'2歳',human:24},{animal:'3歳',human:28},
+    {animal:'1歳',human:15},{animal:'1歳6ヶ月',human:20},{animal:'2歳',human:24},{animal:'3歳',human:28},
     {animal:'4歳',human:32},{animal:'5歳',human:36},{animal:'6歳',human:40},{animal:'7歳',human:44},
     {animal:'8歳',human:48},{animal:'9歳',human:52},{animal:'10歳',human:56},{animal:'11歳',human:60},
     {animal:'12歳',human:64},{animal:'13歳',human:68},{animal:'14歳',human:72},{animal:'15歳',human:76},
@@ -1063,21 +1069,21 @@ var AGE_TABLE = {
   ],
   dog_md: [
     {animal:'1ヶ月',human:1},{animal:'3ヶ月',human:5},{animal:'6ヶ月',human:9},{animal:'9ヶ月',human:13},
-    {animal:'1歳',human:17},{animal:'1歳6ヶ月',human:20},{animal:'2歳',human:23},{animal:'3歳',human:28},
-    {animal:'4歳',human:33},{animal:'5歳',human:38},{animal:'6歳',human:43},{animal:'7歳',human:48},
-    {animal:'8歳',human:53},{animal:'9歳',human:58},{animal:'10歳',human:63},{animal:'11歳',human:68},
-    {animal:'12歳',human:73},{animal:'13歳',human:78},{animal:'14歳',human:83},{animal:'15歳',human:88},
-    {animal:'16歳',human:93},{animal:'17歳',human:98},{animal:'18歳',human:103},{animal:'19歳',human:108}
+    {animal:'1歳',human:15},{animal:'1歳6ヶ月',human:20},{animal:'2歳',human:24},{animal:'3歳',human:28},
+    {animal:'4歳',human:32},{animal:'5歳',human:36},{animal:'6歳',human:40},{animal:'7歳',human:44},
+    {animal:'8歳',human:48},{animal:'9歳',human:52},{animal:'10歳',human:56},{animal:'11歳',human:60},
+    {animal:'12歳',human:64},{animal:'13歳',human:68},{animal:'14歳',human:72},{animal:'15歳',human:76},
+    {animal:'16歳',human:80},{animal:'17歳',human:84},{animal:'18歳',human:88},{animal:'19歳',human:92}
   ],
   dog_lg: [
     {animal:'1歳',human:12},{animal:'2歳',human:19},{animal:'3歳',human:26},{animal:'4歳',human:33},
-    {animal:'5歳',human:44},{animal:'6歳',human:47},{animal:'7歳',human:54},{animal:'8歳',human:61},
+    {animal:'5歳',human:40},{animal:'6歳',human:47},{animal:'7歳',human:54},{animal:'8歳',human:61},
     {animal:'9歳',human:68},{animal:'10歳',human:75},{animal:'11歳',human:82},{animal:'12歳',human:89},
     {animal:'13歳',human:96},{animal:'14歳',human:103}
   ],
   cat: [
     {animal:'1ヶ月',human:1},{animal:'3ヶ月',human:5},{animal:'6ヶ月',human:9},{animal:'9ヶ月',human:13},
-    {animal:'1歳',human:17},{animal:'1歳6ヶ月',human:20},{animal:'2歳',human:24},{animal:'3歳',human:28},
+    {animal:'1歳',human:15},{animal:'1歳6ヶ月',human:20},{animal:'2歳',human:24},{animal:'3歳',human:28},
     {animal:'4歳',human:32},{animal:'5歳',human:36},{animal:'6歳',human:40},{animal:'7歳',human:44},
     {animal:'8歳',human:48},{animal:'9歳',human:52},{animal:'10歳',human:56},{animal:'11歳',human:60},
     {animal:'12歳',human:64},{animal:'13歳',human:68},{animal:'14歳',human:72},{animal:'15歳',human:76},
@@ -1995,7 +2001,7 @@ function tabletLabel(mgLo, mgHi, tmg){
   if(!b || b.label === a.label) return a.label;
   return a.label + '〜' + b.label;
 }
-function fmtMgNeed(x){ return x.toFixed(3).replace(/\.?0+$/, ''); }
+function fmtMgNeed(x){ return fmtMgVal(x); }
 // 戻り値: {tabRows, tabletv, mgv} / 錠剤でない・用量なしは null
 function calcTabletDisplay(d, sp, w, mode){
   if(!d || !d.species) return null;
@@ -2008,7 +2014,7 @@ function calcTabletDisplay(d, sp, w, mode){
   if(s.lo == null) return null;
   var hiV = s.hi != null ? s.hi : s.lo;
   var mgLo = w * s.lo, mgHi = w * hiV;
-  var mgv = mgLo === mgHi ? fmtMgNeed(mgLo) + ' mg' : fmtMgNeed(mgLo) + '〜' + fmtMgNeed(mgHi) + ' mg';
+  var mgv = fmtMgNeed(mgLo) === fmtMgNeed(mgHi) ? fmtMgNeed(mgLo) + ' mg' : fmtMgNeed(mgLo) + '〜' + fmtMgNeed(mgHi) + ' mg';
   if(powder) return { tabRows: null, tabletv: '必要 ' + mgv + '（粉・カプセル）', mgv: mgv, powder: true };
   var tabRows = tabletMgs.map(function(tmg){
     var label = tabletLabel(mgLo, mgHi, tmg);
@@ -2030,9 +2036,9 @@ function buildDoseHtml(d, sp, w, mode, style) {
 
   if (s.lo != null) {
     var mgLo = w * s.lo, mgHi = w * hiV;
-    mgv = mgLo === mgHi
-      ? mgLo.toFixed(3).replace(/\.?0+$/, '') + ' ' + doseUnit(d)
-      : mgLo.toFixed(3).replace(/\.?0+$/, '') + '〜' + mgHi.toFixed(3).replace(/\.?0+$/, '') + ' ' + doseUnit(d);
+    mgv = fmtMgVal(mgLo) === fmtMgVal(mgHi)
+      ? fmtMgVal(mgLo) + ' ' + doseUnit(d)
+      : fmtMgVal(mgLo) + '〜' + fmtMgVal(mgHi) + ' ' + doseUnit(d);
 
     var td = calcTabletDisplay(d, sp, w, mode);
     if (td) {
@@ -3804,9 +3810,11 @@ function printProto(){
   for(var i=0;i<drugs.length;i++){
     var d = DRUGS.find(function(x){ return x && x.name===drugs[i]; });
     if(!d) continue;
-    var tabD = calcTabletDisplay(d,sp,w);
-    var ml = tabD ? null : calcML(d,sp,w);
-    var mg = calcMG(d,sp,w);
+    // 画面（renderProtoRun）と同じく薬剤ごとの投与経路で計算する（画面の注射/内服モードに引きずられない）
+    var dRoute = getRoute(d);
+    var tabD = calcTabletDisplay(d,sp,w,dRoute);
+    var ml = tabD ? null : calcML(d,sp,w,dRoute);
+    var mg = calcMG(d,sp,w,dRoute);
     var sp2 = d.species[sp]||{};
     var val = (tabD ? tabD.tabletv : null) || ml || mg || (sp2.note ? sp2.note.split("\n")[0].substring(0,30) : '—');
     rows += '<div class="proto-print-row">'

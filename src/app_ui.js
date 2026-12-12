@@ -571,7 +571,7 @@ function hmBcsTo9(v, scale){
 }
 
 function hmGetBfPct(bcs9){
-  // BCS9スケール基準：5=25%, 各1pt=±5%（Clinician's Brief 2025）
+  // BCS9スケール基準：5=20%, 各1pt=±5%（Clinician's Brief 2025）
   return 20 + (bcs9 - 5) * 5;
 }
 
@@ -614,7 +614,7 @@ function hmCalcBcs(){
   var statusTxt = thin ? '痩せ' : ideal ? '理想体型' : over ? '過体重' : '肥満';
   var statusCls = thin ? 'thin' : ideal ? 'ideal' : over ? 'over' : 'obese';
   noteEl.innerHTML = '<span class="hm-bcs-status '+statusCls+'">'+statusTxt+'</span>'
-    + '　IBW算出式: BW×(1−BF%)÷0.80　（BCS5基準BF=25%, ±5%/pt）';
+    + '　IBW算出式: BW×(1−BF%)÷0.80　（BCS5基準BF=20%, ±5%/pt）';
 
   // IBW≠BWのとき、RER/DERをIBWで再計算して強調
   var rerIbw = Math.round(70 * Math.pow(ibw, 0.75));
@@ -631,6 +631,21 @@ function hmCalcBcs(){
   }
 }
 
+// 画面に出している DER（BCS選択で IBW≠BW なら IBW で計算、それ以外は現体重）を返す。
+// hmCalcBcs と同じ式・同じ条件。ブレンド目標と合計kcalの色判定をこれにそろえる。
+function hmShownDer(){
+  var bw = parseFloat(document.getElementById('hmBW').value)||0;
+  var coef = hmGetCoef();
+  if(!bw) return 0;
+  var rer = Math.round(70*Math.pow(bw,0.75));
+  if(hmBcsVal){
+    var bf = Math.max(5, Math.min(45, hmGetBfPct(hmBcsTo9(hmBcsVal, hmBcsScale))));
+    var ibw = Math.round(bw*(100-bf)/100/0.80*10)/10;
+    var diff = Math.round((ibw-bw)*10)/10;
+    if(Math.abs(diff) >= 0.1) rer = Math.round(70*Math.pow(ibw,0.75));
+  }
+  return Math.round(rer*coef);
+}
 function hmCalc(){
   var bw = parseFloat(document.getElementById('hmBW').value)||0;
   var rer = bw>0 ? Math.round(70*Math.pow(bw,0.75)) : 0;
@@ -650,6 +665,7 @@ function hmCalc(){
   }
   // IBW有効時はhmCalcBcsに任せる（hmCalcBcsが上書き済み）
   hmCalcBcs();
+  der = hmShownDer();
 
   // 栄養素集計
   var tot = {g:0,kcal:0,pro:0,fat:0,carb:0,p:0,na:0,k:0};
@@ -692,15 +708,12 @@ function hmSetBlend(btn){
   document.querySelectorAll('.hm-blend-ratio-btn').forEach(function(b){b.classList.remove('on');});
   btn.classList.add('on');
   hmBlendRatio = parseInt(btn.dataset.r);
-  var bw = parseFloat(document.getElementById('hmBW').value)||0;
-  var rer = bw>0 ? Math.round(70*Math.pow(bw,0.75)) : 0;
-  hmRenderBlend(Math.round(rer*hmGetCoef()));
+  hmRenderBlend(hmShownDer());
 }
 
 function hmRenderBlend(der){
   if(!der){
-    var bw = parseFloat(document.getElementById('hmBW').value)||0;
-    der = bw>0 ? Math.round(70*Math.pow(bw,0.75)*hmGetCoef()) : 0;
+    der = hmShownDer();
   }
   var foodKey = document.getElementById('hmBlendFoodSel').value;
   var food = HM_FOODS.find(function(f){return f.key===foodKey;});
@@ -833,12 +846,17 @@ const CRI_DRUGS = {
   <b style="color:var(--tx);">犬</b><br>
   麻酔前投与：10–40 μg/kg IV,IM,SC<br>
   鎮痛：5–10 μg/kg IV,IM,SC<br>
-  術中鎮痛 CRI：<b style="color:var(--cri);">1–5 μg/kg/h</b>（〜10まで）<br>
+  術後鎮痛 CRI：<b style="color:var(--cri);">3–6／1–5 μg/kg/h</b><br>
+  <span style="color:var(--mu);">参考 術中鎮痛 CRI：5–45／5–25 μg/kg/h</span><br>
   <b style="color:var(--tx);">猫</b><br>
-  術中鎮痛 CRI：<b style="color:var(--cri);">10–20 μg/kg/h</b>
+  術後鎮痛 CRI：<b style="color:var(--cri);">2–3／1–5 μg/kg/h</b><br>
+  <span style="color:var(--mu);">参考 術中鎮痛 CRI：10–20／5–25 μg/kg/h</span>
+</div>
+<div style="font-size:11px;color:var(--mu);margin-bottom:10px;line-height:1.6;">
+  ※ 術中の量は、この計算機の希釈液（4・5 μg/ml）では流量が大きすぎるため参考です
 </div>
 <div style="font-size:10px;color:var(--mu);font-weight:700;letter-spacing:.4px;text-transform:uppercase;margin-bottom:6px;">
-  📋 流量早見表（ml/h）　※体重入力値で自動更新
+  📋 流量早見表（術後・鎮痛、ml/h）　※体重入力値で自動更新
 </div>
 <div style="overflow-x:auto;">
 <table id="fen-table" style="width:100%;border-collapse:collapse;font-size:12px;font-family:'JetBrains Mono',monospace;">
@@ -2552,8 +2570,14 @@ function renderFLK(bw) {
   const syFr = Math.max(0.5, parseFloat((selectedSyringeVol / 24).toFixed(1)));
   const syR  = flkCalc(selectedSyringeVol, syFr);
   const syEl = document.getElementById('syringeResult');
-  syEl.className = 'method-body has-result';
-  syEl.innerHTML = flkHTML(selectedSyringeVol, syFr, syR);
+  // 他の薬剤のシリンジ法と同じく、添加量がシリンジ容量の8割を超える時は作れないので出さない
+  if (syR.total > selectedSyringeVol * 0.8) {
+    syEl.className = 'method-body';
+    syEl.innerHTML = `<span style="color:var(--mu)">この体重では${selectedSyringeVol}mLシリンジに入りきりません（添加量 ${syR.total.toFixed(1)} mL）。バッグ法か大きいシリンジを使ってください</span>`;
+  } else {
+    syEl.className = 'method-body has-result';
+    syEl.innerHTML = flkHTML(selectedSyringeVol, syFr, syR);
+  }
 
   const warnEl = document.getElementById('warningBox');
   warnEl.style.display = '';

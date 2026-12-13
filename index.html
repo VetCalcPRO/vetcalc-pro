@@ -1640,7 +1640,7 @@ select.ea-fi{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w
   <a href="https://github.com/VetCalcPRO/vetcalc-pro" target="_blank">GitHub</a>
   ・
   <a href="https://github.com/VetCalcPRO/vetcalc-pro/blob/main/LICENSE" target="_blank">License</a>
-  <br><span class="ver-tag">v58</span>
+  <br><span class="ver-tag">v59</span>
 </div>
 </div>
 <div id="calcPanel"></div>
@@ -3686,25 +3686,25 @@ select.ea-fi{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 <div id="disclaimerOverlay">
   <div class="dc-box">
     <div class="dc-icon">⚠️</div>
-    <div class="dc-title">ご利用にあたって</div>
+    <div class="dc-title">はじめにご確認ください</div>
     <ul class="dc-list">
-      <li>獣医療従事者向けの計算補助ツールです。一般の方の自己判断での使用は想定していません。</li>
-      <li>本アプリは医療機器ではなく、診断・治療・予防を目的としたものではありません。</li>
-      <li>表示される投与量・調製量は参考値です。患者の体重・年齢・基礎疾患・併用薬等により必ず調整が必要です。</li>
-      <li>最終的な処方判断は獣医師の責任で行ってください。必ず最新の添付文書・ガイドラインを確認してください。</li>
-      <li>本アプリの使用によって生じた一切の損害について開発者は責任を負いません。</li>
+      <li>VetCalc PRO は、獣医師・動物看護師など獣医療の現場で働く人が、用量や投与速度の計算を確かめるための道具です。飼い主の方が治療を判断するためのものではありません。</li>
+      <li>医療機器ではありません。病気の診断や治療方針を決めるためのものでもありません。</li>
+      <li>画面の数値は目安です。実際に投与する量は、その動物の体重・状態・併用薬などを診たうえで、担当の獣医師が決めてください。</li>
+      <li>用量・濃度・製剤のデータには、誤りや古い情報が含まれることがあります。使う前に、手元の製剤のラベルや添付文書と照らし合わせてください。</li>
+      <li>このツールを使って生じた結果について、開発者が責任を負うことはできません。</li>
     </ul>
     <div class="dc-checks">
       <div class="dc-check">
         <input type="checkbox" id="dc1" onchange="updateDisclaimerBtn()">
-        <label for="dc1">私は獣医療従事者（またはその監督下にある資格者）です</label>
+        <label for="dc1">獣医療に携わる立場で使います</label>
       </div>
       <div class="dc-check">
         <input type="checkbox" id="dc2" onchange="updateDisclaimerBtn()">
-        <label for="dc2">本アプリが医療機器ではなく参照ツールであることを理解しました</label>
+        <label for="dc2">医療機器ではないこと、表示が目安であることを確認しました</label>
       </div>
     </div>
-    <button id="dcAgreeBtn" onclick="agreeDisclaimer()" disabled>同意して開始</button>
+    <button id="dcAgreeBtn" onclick="agreeDisclaimer()" disabled>確認して使い始める</button>
   </div>
 </div>
 

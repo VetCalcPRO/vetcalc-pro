@@ -2184,7 +2184,7 @@ function openSheet(id){
   el.scrollTop = 0;
   window.scrollBy(0, 1);
 }
-function closeAll(){ var ss=document.querySelectorAll('.sh'); for(var i=0;i<ss.length;i++) ss[i].classList.remove('on'); document.getElementById('bd').classList.remove('on'); }
+function closeAll(){ var ss=document.querySelectorAll('.sh'); for(var i=0;i<ss.length;i++) ss[i].classList.remove('on'); document.getElementById('bd').classList.remove('on'); document.body.classList.remove('proto-printing'); }
 
 //========== SEARCH SHEET ==========
 
@@ -2327,10 +2327,12 @@ function renderQuickBtns(sp){
   document.getElementById('quickBtns').innerHTML=out;
 }
 
-function openWeight(){
-  var sp = st.sp;
+function openWeight(forProto){
+  weightForProto = forProto === true;
+  var cur = weightForProto ? protoSt : st;
+  var sp = cur.sp;
   var unit = dispUnit(sp);
-  document.getElementById('wInp').value = dispW(sp, st.w);
+  document.getElementById('wInp').value = dispW(sp, cur.w);
   document.getElementById('wInpUnit').textContent = '（' + unit + '）';
   document.getElementById('spInp').value = sp;
   renderQuickBtns(sp);
@@ -2339,6 +2341,18 @@ function openWeight(){
 function applyWeight(){
   var v = parseFloat(document.getElementById('wInp').value);
   var sp = document.getElementById('spInp').value;
+  // セットから開いた時は、セットの体重だけを変える
+  if(weightForProto){
+    weightForProto = false;
+    if(v > 0){
+      protoSt = {sp: sp, w: toKg(v, sp)};
+      // 計算画面と違う動物種なら、次に開いた時のために覚えておく（計算画面の値は変わらない）
+      if(sp !== st.sp){ spWeights[sp] = protoSt.w; saveWeights(); }
+    }
+    closeAll();
+    if(protocols[runProtoIdx]){ renderProtoRun(); openSheet('shProtoRun'); }
+    return;
+  }
   if(v > 0){
     st.w = toKg(v, sp);
     st.sp = sp;
@@ -2349,11 +2363,6 @@ function applyWeight(){
     renderTabs(); render();
   }
   closeAll();
-  // プロトコルセット実行中なら再計算して再表示
-  if(runProtoIdx>=0 && protocols[runProtoIdx]){
-    renderProtoRun();
-    openSheet('shProtoRun');
-  }
 }
 
 //========== DETAIL SHEET ==========
@@ -3558,7 +3567,7 @@ function initCardDrag(){
 }
 
 //========== COPY TO CLIPBOARD ==========
-function buildInstructionText(drugList, sp, w){
+function buildInstructionText(drugList, sp, w, missing){
   var date = new Date().toLocaleDateString('ja-JP',{year:'numeric',month:'2-digit',day:'2-digit'});
   var lines = ['【投薬指示書】' + date, '患者: ' + sp + ' ' + dispW(sp,w) + ' ' + dispUnit(sp), ''];
   drugList.forEach(function(d){
@@ -3575,14 +3584,15 @@ function buildInstructionText(drugList, sp, w){
     if(dz.note) lines.push('  メモ: ' + dz.note.split('\n')[0].substring(0,60));
     lines.push('');
   });
+  (missing||[]).forEach(function(n){ lines.push('⚠ ' + String(n).replace(/\n/g,' ') + '：薬剤一覧に見つかりません', ''); });
   return lines.join('\n');
 }
 
-function openCopySheet(idxList){
+function openCopySheet(idxList, sp, w, missing){
   // idxList: array of DRUGS indices, or null for single (current detail)
   var drugs = idxList ? idxList.map(function(i){return DRUGS[i];}).filter(Boolean)
                       : (editIdx>=0 ? [DRUGS[editIdx]] : []);
-  var text = buildInstructionText(drugs, st.sp, st.w);
+  var text = buildInstructionText(drugs, sp || st.sp, w || st.w, missing);
   var sheet = document.getElementById('copySheet');
   document.getElementById('copyPre').textContent = text;
   sheet.classList.add('on');
@@ -3737,23 +3747,33 @@ function renderProtoList(){
 
 // --- 実行（一括計算） ---
 var runProtoIdx = -1;
+var protoSt = {sp:'犬', w:5.0};   // セット用の動物種・体重（計算画面の st とは別）
+var weightForProto = false;       // 体重シートをセットから開いたか
 function openProtoRun(idx){
   runProtoIdx = idx;
   var p = protocols[idx];
-  if(p.species && SPECIES.indexOf(p.species)>=0){
-    st.sp = p.species;
-    st.w = spWeights[p.species] || st.w;
+  protoSt = {sp: st.sp, w: st.w};
+  if(p.species && SPECIES.indexOf(p.species)>=0 && p.species !== st.sp){
+    protoSt = {sp: p.species, w: spWeights[p.species] || st.w};
   }
   document.getElementById('protoRunTitle').innerHTML = esc(p.name)+' <button class="shx" onclick="runProtoIdx=-1;closeAll()">&#215;</button>';
   renderProtoRun();
   openSheet('shProtoRun');
 }
+// セットに名前はあるが、薬剤一覧に無い薬（名前の変更・削除）
+function protoMissing(p){
+  return ((p && p.drugNames) || []).filter(function(n){
+    return !DRUGS.some(function(x){ return x && x.name===n; });
+  });
+}
+var PROTO_MISSING_MSG = '見つかりません（名前の変更か削除）';
 function renderProtoRun(){
   var p = protocols[runProtoIdx];
-  var sp = st.sp; var w = st.w;
+  var sp = protoSt.sp; var w = protoSt.w;
+  var missing = protoMissing(p);
   document.getElementById('protoRunMeta').innerHTML =
-    '<span>'+sp+' · '+dispW(sp,w)+' '+dispUnit(sp)+' · '+(p.drugNames?p.drugNames.length:0)+'剤</span>'
-    +'<button class="bsec" style="padding:4px 10px;font-size:12px;margin-left:8px" onclick="document.getElementById(\'shProtoRun\').classList.remove(\'on\');openWeight()">体重を変更</button>';
+    '<span>'+sp+' · '+dispW(sp,w)+' '+dispUnit(sp)+' · '+(p.drugNames?p.drugNames.length:0)+'剤'+(missing.length?'（⚠ '+missing.length+'剤 見つかりません）':'')+'</span>'
+    +'<button class="bsec" style="padding:4px 10px;font-size:12px;margin-left:8px" onclick="document.getElementById(\'shProtoRun\').classList.remove(\'on\');openWeight(true)">体重を変更</button>';
   var drugs = p.drugNames || [];
   var out = '';
   for(var i=0;i<drugs.length;i++){
@@ -3787,6 +3807,10 @@ function renderProtoRun(){
       + valHtml
       +'</div>';
   }
+  missing.forEach(function(n){
+    out += '<div class="proto-drug-row"><div style="flex:1;min-width:0"><div class="proto-drug-name">'+esc(String(n).replace(/\n/g,' '))+'</div></div>'
+      +'<div style="font-size:11px;color:var(--wn);font-weight:700;margin-left:8px;text-align:right">⚠ '+PROTO_MISSING_MSG+'</div></div>';
+  });
   if(!out) out = '<div style="color:var(--mu);text-align:center;padding:20px">薬剤が登録されていません</div>';
   document.getElementById('protoRunBody').innerHTML = out;
 }
@@ -3797,14 +3821,14 @@ function copyProtoInstructions(){
   var idxList = (p.drugNames||[]).map(function(name){
     return DRUGS.findIndex(function(d){ return d && d.name===name; });
   }).filter(function(i){ return i>=0; });
-  openCopySheet(idxList);
+  openCopySheet(idxList, protoSt.sp, protoSt.w, protoMissing(p));
 }
 function openProtoEditCurrent(){ openProtoEdit(runProtoIdx); }
 
 // --- 印刷 ---
 function printProto(){
   var p = protocols[runProtoIdx];
-  var sp = st.sp; var w = st.w;
+  var sp = protoSt.sp; var w = protoSt.w;
   var drugs = p.drugNames || [];
   var rows = '';
   for(var i=0;i<drugs.length;i++){
@@ -3818,14 +3842,21 @@ function printProto(){
     var sp2 = d.species[sp]||{};
     var val = (tabD ? tabD.tabletv : null) || ml || mg || (sp2.note ? sp2.note.split("\n")[0].substring(0,30) : '—');
     rows += '<div class="proto-print-row">'
-      +'<span>'+esc(d.name.replace(/\n/g,' '))+'</span>'
-      +'<span style="font-weight:700">'+esc(val)+'</span>'
+      +'<span>'+esc(d.name.replace(/\n/g,' '))
+      +'<small>'+(dRoute==='injectable'?'注射':dRoute==='oral'?'内服':'外用')+(d.concText && d.concText!=='記載なし' ? '　濃度: '+esc(d.concText) : '')+'</small></span>'
+      +'<span style="font-weight:700;text-align:right">'+esc(val)
+      +(mg && String(val).indexOf(mg)<0 ? '<small>'+esc(mg)+'</small>' : '')+'</span>'
       +'</div>';
   }
+  protoMissing(p).forEach(function(n){
+    rows += '<div class="proto-print-row"><span>'+esc(String(n).replace(/\n/g,' '))+'</span><span>⚠ '+PROTO_MISSING_MSG+'</span></div>';
+  });
   var el = document.getElementById('proto-print');
   el.innerHTML = '<h2 style="margin-bottom:4px">'+esc(p.name)+'</h2>'
-    +'<p style="color:#666;font-size:12px;margin-bottom:16px">'+esc(sp)+' / '+esc(dispW(sp,w))+' '+esc(dispUnit(sp))+'</p>'
+    +'<p style="color:#666;font-size:12px;margin-bottom:16px">'+esc(sp)+' / '+esc(dispW(sp,w))+' '+esc(dispUnit(sp))
+    +' / '+esc(new Date().toLocaleDateString('ja-JP',{year:'numeric',month:'2-digit',day:'2-digit'}))+'</p>'
     + rows;
+  document.body.classList.add('proto-printing'); // 印刷するのはセットの内容だけ（closeAll で外す）
   window.print();
 }
 
@@ -3862,9 +3893,19 @@ function setProtoSpecies(sp){
   renderProtoSpeciesPicker();
 }
 
+function dropMissingPick(i){
+  var n = protoMissing({drugNames: Object.keys(pickerSelected)})[i];
+  if(n !== undefined) delete pickerSelected[n];
+  renderProtoDrugPicker(document.getElementById('protoSearch').value);
+}
 function renderProtoDrugPicker(q){
   q = foldKana(q);
   var out = '';
+  protoMissing({drugNames: Object.keys(pickerSelected)}).forEach(function(n, i){
+    out += '<div class="drug-pick-row" onclick="dropMissingPick('+i+')">'
+      +'<div style="flex:1;min-width:0"><div class="drug-pick-name">⚠ '+esc(String(n).replace(/\n/g,' '))+'</div>'
+      +'<div class="drug-pick-cat">見つかりません（タップで外す）</div></div></div>';
+  });
   for(var i=0;i<DRUGS.length;i++){
     var d=DRUGS[i]; if(!d) continue;
     if(q && foldKana(d.name).indexOf(q)<0 && foldKana(d.category).indexOf(q)<0) continue;
@@ -4052,7 +4093,8 @@ function easyCalc(){
   var tabD = calcTabletDisplay(d, easySt.sp, easySt.w, easyRoute);
   var ml = tabD ? null : calcML(d, easySt.sp, easySt.w, easyRoute);
   var mg = calcMG(d, easySt.sp, easySt.w, easyRoute);
-  var note = sp_data.note || '';
+  var note = getSpData(d, easySt.sp, easyRoute).note;
+  if(!note || note === '（記載なし）') note = sp_data.note || '';
 
   var html = '<div class="easy-result">';
   html += '<div class="easy-result-title">💊 投与量計算結果</div>';
@@ -4181,7 +4223,7 @@ function eaRenderConfirm(){
   var h='<div class="ea-summary" style="margin-bottom:14px">'
     +'<div class="ea-sum-row"><span class="ea-sum-label">薬の名前</span><span class="ea-sum-value">'+esc(eaState.name)+'</span></div>'
     +'<div class="ea-sum-row"><span class="ea-sum-label">投与経路</span><span class="ea-sum-value">'+EA_ROUTE_LBL[eaState.route]+'</span></div>'
-    +'<div class="ea-sum-row"><span class="ea-sum-label">濃度・規格</span><span class="ea-sum-value">'+esc(eaState.concVal)+' '+esc(eaState.concUnit)+'</span></div>'
+    +'<div class="ea-sum-row"><span class="ea-sum-label">濃度・規格</span><span class="ea-sum-value">'+esc(eaState.concVal)+' '+esc(eaState.concUnit)+(eaState.concUnit==='%'&&eaConcNum()!=null?'（'+eaConcNum()+' mg/mL）':'')+'</span></div>'
     +'<div class="ea-sum-row"><span class="ea-sum-label">カテゴリ</span><span class="ea-sum-value">'+esc(eaState.category)+'</span></div>'
     +'</div>';
   eaState.selectedSp.forEach(function(sp){
@@ -4194,6 +4236,12 @@ function eaRenderConfirm(){
   });
   document.getElementById('ea-confirm').innerHTML=h;
 }
+// 計算に使う濃度（mg/mL）。「%」は 1% = 10 mg/mL で換算する
+function eaConcNum(){
+  var v = parseFloat(eaState.concVal);
+  if(isNaN(v) || v<=0) return null;
+  return eaState.concUnit==='%' ? parseFloat((v*10).toPrecision(12)) : v;
+}
 function eaCommit(){
   var speciesData={};
   EA_ALL_SP.forEach(function(sp){
@@ -4204,7 +4252,7 @@ function eaCommit(){
       speciesData[sp]={lo:null,hi:null,note:null};
     }
   });
-  var newDrug={name:eaState.name,category:eaState.category,conc:(isNaN(parseFloat(eaState.concVal))||parseFloat(eaState.concVal)<=0)?null:parseFloat(eaState.concVal),
+  var newDrug={name:eaState.name,category:eaState.category,conc:eaConcNum(),
     concText:eaState.concVal+eaState.concUnit,route:eaState.route,memo:eaState.memo||'',species:speciesData};
   // ID自動付与
   var maxIdEa = 0;

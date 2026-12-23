@@ -1618,8 +1618,21 @@ function selectVol(type, vol, btn) {
   }
 }
 
+// ===== ラベル用の控え =====
+// ラベルは計算した時の結果だけを印字する。再計算しない（画面と紙のずれを防ぐ）。
+let criLabelCalc = null;  // {bag, syringe} 各 {conc, text} ／ 作れない時は null
+let criLabelSig = null;   // 計算した時の入力。今の入力と違えば印刷しない
+function criInputSig() {
+  const v = id => { const e = document.getElementById(id); return e ? e.value : ''; };
+  return JSON.stringify([currentDrug, currentSpecies, v('inp-bw'), v('inp-dose'), v('inp-conc'),
+    v('flk-fen'), v('flk-lid'), v('flk-ket'), metocloDose, metocloVol, v('metoclo-fr'),
+    selectedBagVol, selectedSyringeVol]);
+}
+
 // ===== 計算メイン =====
 function calculate() {
+  criLabelCalc = null;
+  criLabelSig = null;
   const d = CRI_DRUGS[currentDrug];
   const bw = parseFloat(document.getElementById('inp-bw').value);
   if (isNaN(bw) || bw <= 0) { alert('体重を入力してください'); return; }
@@ -1648,6 +1661,7 @@ function calculate() {
   }
 
   document.getElementById('resultCard').classList.add('show');
+  criLabelSig = criInputSig();
   setTimeout(() => {
     document.getElementById('resultCard').scrollIntoView({ behavior:'smooth', block:'start' });
   }, 100);
@@ -1716,6 +1730,13 @@ function renderParallel(name, bw, dose, concVal) {
   const tv = selectedBagVol;
   const bagAdd = calcBagAddMl(d.unitType, concVal, dose, bw, tv, fr);
 
+  const labelStock = concVal + ' ' + (document.getElementById('conc-unit-label')?.textContent || 'mg/ml');
+  const labelPrep = (method, add, vol) => (add > 0 && add <= vol) ? {
+    conc: unitType2concStr(d.unitType, concVal, add, vol),
+    text: '調製法: ' + method + '（原液 ' + labelStock + ' を ' + add.toFixed(2) + 'mL、全量' + vol + 'mL）'
+  } : null;
+  criLabelCalc = { bag: labelPrep('バッグ法', bagAdd, tv), syringe: null };
+
   const bagEl = document.getElementById('bagResult');
   if (bagAdd !== null && bagAdd > 0) {
     const discard = bagAdd;
@@ -1772,6 +1793,7 @@ function renderParallel(name, bw, dose, concVal) {
     syringeUnitType = d.unitType;
     syringeBw = bw;
     currentSyFr = initFr;
+    criLabelCalc.syringe = labelPrep('シリンジ法', syAdd, sv);
 
     const syConcStr = unitType2concStr(d.unitType, concVal, syAdd, sv);
     syEl.className = 'method-body has-result';
@@ -2090,6 +2112,10 @@ function renderInsulin(bw) {
   const concUml = bw / 50;           // U/mL in syringe
   const concTxt = String(+concUml.toFixed(4));
   const uTxt    = String(+addU.toFixed(2));
+  criLabelCalc = { bag: {
+    conc: concTxt + ' U/ml',
+    text: '調製法: 生食50mLに レギュラーインスリン ' + uTxt + 'U（100U/mL を ' + addMl.toFixed(3) + 'mL）'
+  }, syringe: null };
   const sp      = currentSpecies;
 
   // 早見表：U/kg/h から引く（mL/h ＝ U/kg/h × 50）。印は開始量（犬 0.1・猫 0.05 U/kg/h）
@@ -2476,6 +2502,10 @@ function renderMetoclo(bw) {
   const conc   = d.concVal; // 5 mg/ml
   const addMl  = (dose * bw * vol) / (fr * 24 * conc);
   const concInBag = (dose * bw) / (fr * 24); // mg/ml in bag
+  criLabelCalc = { bag: (addMl > 0 && addMl <= vol) ? {
+    conc: concInBag.toFixed(4) + ' mg/ml',
+    text: '調製法: バッグ法（原液 ' + conc + ' mg/ml を ' + addMl.toFixed(2) + 'mL、全量' + vol + 'mL）'
+  } : null, syringe: null };
 
   const warnEl = document.getElementById('warningBox');
   document.getElementById('bagVolSelector').style.display    = 'none';
@@ -2742,6 +2772,15 @@ function renderFixedRecipe(name, bw, dose, d, warnEl) {
   }
 }
 
+// 調整欄の目標用量。スライダーは範囲外・刻み外の値を持てないので、値は別に持つ
+let syTargetDose = 0;
+let bagTargetDose = 0;
+// ±ボタン：範囲外から始めた時は、今の値より外へは進めず、範囲の側へだけ動かす
+function stepTargetDose(d, cur, dir) {
+  const lo = Math.min(d.doseMin, cur), hi = Math.max(d.doseMax, cur);
+  return Math.max(lo, Math.min(hi, parseFloat((cur + dir * d.doseStep).toFixed(4))));
+}
+
 // ===== バッグ法 フェーズ2（フェンタニルのバッグ側）=====
 function showSyPhase2ForBag(initDose, d, initFr, bagConcUgMl) {
   const bagBlock = document.getElementById('bagBlock');
@@ -2781,6 +2820,7 @@ function showSyPhase2ForBag(initDose, d, initFr, bagConcUgMl) {
     </div>`;
   const sl = document.getElementById('bagDoseSlider');
   sl.dataset.bagConc = bagConcUgMl;
+  bagTargetDose = initDose;
   updateSliderGradient(sl);
 }
 
@@ -2788,6 +2828,7 @@ function onBagDoseSlider() {
   const slider   = document.getElementById('bagDoseSlider');
   const dose     = parseFloat(slider.value);
   const bagConc  = parseFloat(slider.dataset.bagConc);
+  bagTargetDose = dose;
   document.getElementById('bagDoseTarget').textContent = dose;
   updateSliderGradient(slider);
   const fr = (dose * syringeBw) / bagConc;
@@ -2798,8 +2839,8 @@ function adjustBagDose(dir) {
   const d      = CRI_DRUGS[currentDrug];
   const slider = document.getElementById('bagDoseSlider');
   const bagConc = parseFloat(slider.dataset.bagConc);
-  let val = parseFloat(slider.value) + dir * d.doseStep;
-  val = Math.max(d.doseMin, Math.min(d.doseMax, parseFloat(val.toFixed(4))));
+  const val = stepTargetDose(d, bagTargetDose, dir);
+  bagTargetDose = val;
   slider.value = val;
   document.getElementById('bagDoseTarget').textContent = val;
   updateSliderGradient(slider);
@@ -2826,6 +2867,7 @@ function _showPropofolPhase2(initDose, d, bw) {
   slider.max   = d.doseMax;
   slider.step  = d.doseStep;
   slider.value = initDose;
+  syTargetDose = initDose;
   unitLbl.textContent = 'mg/kg/min';
   minLbl.textContent  = d.doseMin;
   maxLbl.textContent  = d.doseMax + ' mg/kg/min';
@@ -2886,6 +2928,7 @@ function showSyPhase2(initDose, d) {
   slider.max   = d.doseMax;
   slider.step  = d.doseStep;
   slider.value = initDose;
+  syTargetDose = initDose;
   minLbl.textContent = d.doseMin;
   maxLbl.textContent = d.doseMax + ' ' + (unitLbl.textContent = getUnitLabel(d.unitType));
   valLbl.textContent = initDose;
@@ -2899,6 +2942,7 @@ function showSyPhase2(initDose, d) {
 function onSyDoseSlider() {
   const slider = document.getElementById('syDoseSlider');
   const val    = parseFloat(slider.value);
+  syTargetDose = val;
   document.getElementById('syDoseTarget').textContent = val;
   updateSliderGradient(slider);
   updatePumpRate();
@@ -2907,8 +2951,8 @@ function onSyDoseSlider() {
 function adjustSyDose(dir) {
   const d      = CRI_DRUGS[currentDrug];
   const slider = document.getElementById('syDoseSlider');
-  let   val    = parseFloat(slider.value) + dir * d.doseStep;
-  val = Math.max(d.doseMin, Math.min(d.doseMax, parseFloat(val.toFixed(4))));
+  const val    = stepTargetDose(d, syTargetDose, dir);
+  syTargetDose = val;
   slider.value = val;
   document.getElementById('syDoseTarget').textContent = val;
   updateSliderGradient(slider);
@@ -2918,7 +2962,7 @@ function adjustSyDose(dir) {
 // 投与量 → ポンプ流量（ml/h）を逆算して表示
 function updatePumpRate() {
   const d    = CRI_DRUGS[currentDrug];
-  const dose = parseFloat(document.getElementById('syDoseSlider').value);
+  const dose = syTargetDose;
   let fr;
   if (currentDrugCalcFn) {
     // プロポフォールなど calcFr を持つ薬剤：直接計算
@@ -3016,7 +3060,7 @@ function labelPrintCard(opts) {
         '<span>' + (d.icon || '●') + ' ' + opts.name + '</span>' +
         '<span class="sp">' + opts.bw + 'kg</span>' +
       '</div>' +
-      '<div class="lbl-conc">薬液濃度<b>' + labelFmtNum(opts.conc) + ' ' + opts.concUnit + '</b></div>' +
+      '<div class="lbl-conc">薬液濃度<b>' + (opts.concExact ? String(opts.conc) : labelFmtNum(opts.conc)) + ' ' + opts.concUnit + '</b></div>' +
       '<div class="lbl-recipe">' + opts.recipeText + '</div>' +
       '<div class="lbl-color-note">色分類: ' + color.name + '（色のみで薬剤を判断しないこと）</div>' +
       '<div class="lbl-rec">' + recLine + '</div>' +
@@ -3126,7 +3170,7 @@ function labelBuildRecipeText(name, bw, prepMethod) {
       }
       const concUgMl = (m.addMl * m.concMgMl * 1000) / m.vol; // 実際に作った薬液のµg/mL
       return {
-        conc: concUgMl, concUnit: 'µg/mL',
+        conc: concUgMl, concUnit: 'µg/mL', bw: m.bw,
         recipeText: '調製（フルマニュアル）: 全量' + m.vol + 'mLに ' + m.addMl.toFixed(2) +
           'mL添加（製剤' + m.concMgMl + 'mg/mL）<br>ポンプ流量 ' + m.fr + 'mL/h ＝ ' +
           m.dose + ' µg/kg/min（体重' + m.bw + 'kg時）'
@@ -3157,11 +3201,14 @@ function labelBuildRecipeText(name, bw, prepMethod) {
     };
   }
 
-  const conc = getActiveConcVal();
-  const unit = /ug_/.test(d.unitType) ? 'µg/mL' : (/u_/.test(d.unitType) ? 'U/mL' : 'mg/mL');
+  // 計算した時の希釈後の濃度を、画面と同じ桁で印字する（末尾の0だけ取る）
+  const made = criLabelCalc && criLabelCalc[prepMethod === 'syringe' ? 'syringe' : 'bag'];
+  if (!made) return { conc: null, concUnit: '', recipeText: '' };
+  const parts = made.conc.split(' ');
   return {
-    conc: conc, concUnit: unit,
-    recipeText: '組成: ' + (d.conc || (conc + ' ' + unit))
+    conc: parseFloat(parts[0]), concExact: true,
+    concUnit: parts[1].replace('μ', 'µ').replace('/ml', '/mL'),
+    recipeText: made.text
   };
 }
 
@@ -3184,6 +3231,9 @@ function labelBuildFLKRecipeText(bw, prepMethod) {
   const fenAdd = (fenDose * bw * tv) / (fr * fenConc);
   const lidAdd = (lidDose * bw * 60 * tv) / (fr * lidConc);
   const ketAdd = (ketDose * bw * 60 * tv) / (fr * ketConc);
+  // 画面と同じ条件（シリンジは容量の8割まで）で、作れない時は印刷しない
+  const total = fenAdd + lidAdd + ketAdd;
+  if (!(total <= (isBag ? tv : tv * 0.8))) return { conc: null, concUnit: '', recipeText: '' };
 
   return {
     conc: null, concUnit: '',
@@ -3217,9 +3267,13 @@ function openPrintLabelModal() {
   if (!document.getElementById('resultCard').classList.contains('show')) {
     alert('先に計算を実行してください'); return;
   }
+  if (criLabelSig !== criInputSig()) {
+    alert('計算したあとに入力が変わっています。もう一度計算してから印刷してください'); return;
+  }
   const d = CRI_DRUGS[currentDrug];
   // syringeOnly（プロポフォール等）はシリンジ法固定のため選択不要
-  const needsPrepChoice = (currentDrug === 'FLK') || (d && d.fixedRecipe && !d.syringeOnly);
+  const needsPrepChoice = (currentDrug === 'FLK') || (d && d.fixedRecipe && !d.syringeOnly)
+    || (d && !d.fixedRecipe && !d.gammaUI && !d.metocloUI && !d.insulinUI);
   document.getElementById('lbl-prep-row').style.display = needsPrepChoice ? '' : 'none';
 
   const now = new Date();
@@ -3238,6 +3292,7 @@ function labelDoPrint() {
   if (isNaN(bw) || bw <= 0) { alert('体重を確認してください'); return; }
 
   const prepMethod = d && d.syringeOnly ? 'syringe'
+    : (d && (d.metocloUI || d.insulinUI)) ? 'bag'
     : (document.getElementById('lbl-prep') ? document.getElementById('lbl-prep').value : 'bag');
 
   const rec = {
@@ -3260,19 +3315,19 @@ function labelDoPrint() {
   } else {
     built = labelBuildRecipeText(name, bw, prepMethod);
   }
-  if (built.recipeText === '' && name !== 'FLK') {
+  if (built.recipeText === '') {
     const d2 = CRI_DRUGS[name];
     const isManualUncalculated = d2 && d2.gammaUI && gammaCurTab[name] === 'manual';
     alert(isManualUncalculated
       ? 'フルマニュアルの数値が未入力、または不正です。全体量・流量・体重・用量を確認してください。'
-      : '濃度情報を取得できませんでした。調製法の選択をご確認ください。');
+      : 'この調製法では作れないため、印刷できません。調製法・容量・用量をご確認ください。');
     return;
   }
 
   closePrintLabelModal();
   labelPrintCard({
-    name: name, bw: bw,
-    conc: built.conc, concUnit: built.concUnit, recipeText: built.recipeText,
+    name: name, bw: built.bw || bw,
+    conc: built.conc, concExact: built.concExact, concUnit: built.concUnit, recipeText: built.recipeText,
     rec: rec, colorCategory: d ? d.category : '',
     paper: paper, fold: fold, faces: faces
   });

@@ -522,7 +522,7 @@ function hmSetBcsScale(n){
   document.getElementById('hmBcsScale9').className = 'hm-bcs-scale-btn'+(n===9?' on':'');
   document.getElementById('hmBcsScale5').className = 'hm-bcs-scale-btn'+(n===5?' on':'');
   hmRenderBcsBar();
-  hmCalcBcs();
+  hmCalc(); // 選択が消えるので、RER/DER も現体重に戻す
 }
 
 function hmRenderBcsBar(){
@@ -1565,6 +1565,7 @@ function renderConcChips(d) {
 function selectGammaConc(drugName, val) {
   const d = CRI_DRUGS[drugName];
   if (!d || !d.gamma) return;
+  if (criDoseMissing()) return;
   d.gamma.concMgMl = val;
   const bw = parseFloat(document.getElementById('inp-bw').value);
   if (!isNaN(bw) && bw > 0) renderGamma(drugName, bw);
@@ -1629,6 +1630,16 @@ function criInputSig() {
     selectedBagVol, selectedSyringeVol]);
 }
 
+// 用量欄が空欄なら知らせて true（空欄のまま計算すると NaN になる）
+function criDoseMissing() {
+  const blank = ['inp-dose', 'flk-fen', 'flk-lid', 'flk-ket'].some(id => {
+    const e = document.getElementById(id);
+    return e && isNaN(parseFloat(e.value));
+  });
+  if (blank) alert(currentDrug === 'FLK' ? '用量を入力してください（使わない薬は 0）' : '用量を入力してください');
+  return blank;
+}
+
 // ===== 計算メイン =====
 function calculate() {
   criLabelCalc = null;
@@ -1636,6 +1647,7 @@ function calculate() {
   const d = CRI_DRUGS[currentDrug];
   const bw = parseFloat(document.getElementById('inp-bw').value);
   if (isNaN(bw) || bw <= 0) { alert('体重を入力してください'); return; }
+  if (criDoseMissing()) return;
 
   // 複数規格薬剤の未選択ガード。
   // ただし gammaUI（ドパミン/ドブタミン）は既定20mg/mlを持ち、パネル内チップで選び直す方式のため対象外。

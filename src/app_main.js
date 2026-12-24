@@ -323,7 +323,7 @@ function removeUntouchedDrugs(p){
     var rd = REMOVED_DRUGS[r];
     for(var i=p.length-1;i>=0;i--){
       var d = p[i];
-      if(!d || (d.id ? d.id!==rd.id : d.name!==rd.name)) continue;
+      if(!d || d._ed || (d.id ? d.id!==rd.id : d.name!==rd.name)) continue;
       var same = d.conc===rd.conc;
       for(var sp in rd.lohi){
         var s = d.species && d.species[sp];
@@ -334,6 +334,10 @@ function removeUntouchedDrugs(p){
   }
   return removed;
 }
+// ユーザーが編集した項目の印（v61）。印のある項目は、読み込み時に標準の値で書き換えない。
+// 'conc'（濃度と濃度の表示）／'dose:動物種[:経路]'／'note:動物種[:経路]'／'all'（自分で追加した薬）
+function markEdited(d, key){ if(!d._ed || typeof d._ed !== 'object') d._ed = {}; d._ed[key] = 1; }
+function isEdited(d, key){ return !!(d && d._ed && (d._ed.all || d._ed[key])); }
 function applyDoseFixes(p, masterMap){
   var byId = {};
   for(var mi=0;mi<MASTER.length;mi++){ if(MASTER[mi] && MASTER[mi].id) byId[MASTER[mi].id] = MASTER[mi]; }
@@ -350,16 +354,17 @@ function applyDoseFixes(p, masterMap){
       if(pid!==fx[0]) continue;
       var sps = p[i].species && p[i].species[fx[1]];
       var ps = sps && (fx[6] ? sps[fx[6]] : sps);
-      if(ps && typeof ps === 'object' && ps.lo===fx[2] && ps.hi===fx[3]){
+      var edKey = fx[1] + (fx[6] ? ':'+fx[6] : '');
+      if(ps && typeof ps === 'object' && ps.lo===fx[2] && ps.hi===fx[3] && !isEdited(p[i], 'dose:'+edKey)){
         ps.lo = fx[4]; ps.hi = fx[5]; fixed = true;
         var msp = mm && mm.species && mm.species[fx[1]];
         var mps = msp && (fx[6] ? msp[fx[6]] : msp);
-        if(mps && typeof mps.note === 'string') ps.note = mps.note;
+        if(mps && typeof mps.note === 'string' && !isEdited(p[i], 'note:'+edKey)) ps.note = mps.note;
       }
     }
     for(var c=0;c<CONC_FIXES.length;c++){
       var cx = CONC_FIXES[c];
-      if(pid===cx[0] && p[i].conc===cx[1]){
+      if(pid===cx[0] && p[i].conc===cx[1] && !isEdited(p[i], 'conc')){
         p[i].conc = cx[2]; fixed = true;
         if(mm && mm.concText) p[i].concText = mm.concText;
       }
@@ -396,9 +401,11 @@ function loadData(){
             if(!p[i].pdf_url && m.pdf_url) p[i].pdf_url = m.pdf_url;
             if(!p[i].source && m.source) p[i].source = m.source;
             if(m.ref) p[i].ref = m.ref;
-            // concText・species.note は常にMASTERの最新版で上書き（バージョンアップ時の情報更新対応）
-            if(m.concText && m.concText !== '記載なし') p[i].concText = m.concText;
-            if(!p[i].conc && m.conc) p[i].conc = m.conc;
+            // concText・species.note はMASTERの最新版で上書き（バージョンアップ時の情報更新対応）。ユーザーが編集した項目は除く
+            if(!isEdited(p[i], 'conc')){
+              if(m.concText && m.concText !== '記載なし') p[i].concText = m.concText;
+              if(!p[i].conc && m.conc) p[i].conc = m.conc;
+            }
             if(m.species){
               if(!p[i].species) p[i].species = {};
               var spKeys = Object.keys(m.species);
@@ -406,7 +413,7 @@ function loadData(){
                 var spk = spKeys[k];
                 if(!p[i].species[spk]) p[i].species[spk] = {};
                 var mn = m.species[spk].note;
-                if(mn && mn !== '（記載なし）') p[i].species[spk].note = mn;
+                if(mn && mn !== '（記載なし）' && !isEdited(p[i], 'note:'+spk)) p[i].species[spk].note = mn;
               }
             }
           }
@@ -2593,8 +2600,12 @@ function applySpEdit(d, sp, v, cLo, cHi, cNt){
     var hiN = hi==='' ? null : parseFloat(hi);
     if(loN!=null && hiN==null) hiN = loN;
     tgt.lo = loN; tgt.hi = hiN;
+    markEdited(d, 'dose:'+sp+(tgt===s ? '' : ':'+m));
   }
-  if(cNt){ var nt = v['ent_'+sp].trim(); noteTgt.note = nt || null; }
+  if(cNt){
+    var nt = v['ent_'+sp].trim(); noteTgt.note = nt || null;
+    markEdited(d, 'note:'+sp+(noteTgt===s ? '' : ':'+m));
+  }
 }
 function saveEdit(){
   var d=DRUGS[editIdx];
@@ -2607,6 +2618,7 @@ function saveEdit(){
   if(changed('eCat')) d.category = now.eCat;
   if(changed('eConcT')) d.concText = now.eConcT.trim();
   if(changed('eConc')) d.conc = now.eConc==='' ? null : parseFloat(now.eConc);
+  if(changed('eConc') || changed('eConcT')) markEdited(d, 'conc');
   if(changed('eMemo')) d.memo = now.eMemo.trim() || '記載なし';
   if(changed('eRoute')){
     // 経路を変えた時だけ書き換える（複数経路の薬を、開いただけで1つに減らさない）
@@ -2674,6 +2686,7 @@ function saveAdd(){
     if(DRUGS[ksa].id){ var nsa=parseInt(DRUGS[ksa].id.replace('drug_','')); if(nsa>maxIdSA) maxIdSA=nsa; }
   }
   drug.id = 'drug_' + String(maxIdSA+1).padStart(3,'0');
+  markEdited(drug, 'all');
   DRUGS.push(drug);
   routeOverrides[drug.id] = route;
   saveRoutes();
@@ -2881,14 +2894,14 @@ document.getElementById('fileIn').onchange=function(ev){
         if(choice === 'merge'){
           for(var i=0;i<imp.length;i++){
             var found=false;
-            for(var j=0;j<DRUGS.length;j++){if(DRUGS[j].name===imp[i].name){var _ec=DRUGS[j].conc;DRUGS[j]=imp[i];if(!DRUGS[j].conc&&_ec)DRUGS[j].conc=_ec;found=true;break;}}
+            for(var j=0;j<DRUGS.length;j++){if(DRUGS[j].name===imp[i].name){var _ec=DRUGS[j].conc;DRUGS[j]=imp[i];if(!DRUGS[j].conc&&_ec&&!isEdited(DRUGS[j],'conc'))DRUGS[j].conc=_ec;found=true;break;}}
             if(!found) DRUGS.push(imp[i]);
           }
         } else {
           DRUGS = imp;
           // conc未設定の場合はMASTERから補完
           var _mm={};for(var _mi=0;_mi<MASTER.length;_mi++)_mm[MASTER[_mi].name]=MASTER[_mi];
-          for(var _di=0;_di<DRUGS.length;_di++){var _dm=_mm[DRUGS[_di].name];if(_dm&&!DRUGS[_di].conc&&_dm.conc)DRUGS[_di].conc=_dm.conc;}
+          for(var _di=0;_di<DRUGS.length;_di++){var _dm=_mm[DRUGS[_di].name];if(_dm&&!DRUGS[_di].conc&&_dm.conc&&!isEdited(DRUGS[_di],'conc'))DRUGS[_di].conc=_dm.conc;}
           
         }
         if(importedRoutes) Object.assign(routeOverrides, importedRoutes);
@@ -3286,19 +3299,21 @@ function switchSortCat(cat){
   renderSortList();
 }
 
+var sortListDrugs = []; // 並べ替え画面に出している薬（data-k の番号で引く）
 function renderSortList(){
   var list = document.getElementById('sortList');
   if(!list) return;
-  // data-nameで薬剤を特定（インデックスは変動するので名前ベース）
+  sortListDrugs = [];
   var h = '';
   for(var i=0;i<DRUGS.length;i++){
     var d = DRUGS[i];
     if(!d || d.category !== sortCurrentCat) continue;
-    h += '<li class="sort-item" draggable="true" data-name="'+esc(d.name)+'">'
+    h += '<li class="sort-item" draggable="true" data-k="'+sortListDrugs.length+'" data-name="'+esc(d.name)+'">'
       +'<span class="sort-handle">⠿</span>'
       +'<span class="sort-name">'+esc(d.name.replace(/\n/g,' '))+'</span>'
       +'<span class="sort-conc">'+esc(d.concText||'')+'</span>'
       +'</li>';
+    sortListDrugs.push(d);
   }
   list.innerHTML = h;
   initDragSortList(list);
@@ -3403,15 +3418,15 @@ function saveCatOrder(){
 }
 
 function saveSortOrder(){
-  // DOM上の薬剤名順を読み取る
+  // DOM上の順を読み取り、対象カテゴリーの薬剤を並べ替える（同じ名前の薬があるので名前では引かない）
   var items = document.querySelectorAll('#sortList .sort-item');
-  var newNameOrder = Array.from(items).map(function(el){ return el.getAttribute('data-name'); });
-  // 対象カテゴリーの薬剤を名前順で並び替え
+  var inCat = DRUGS.filter(function(x){ return x && x.category===sortCurrentCat; });
   var catDrugs = [];
-  newNameOrder.forEach(function(name){
-    var d = DRUGS.find(function(x){ return x && x.name===name; });
-    if(d) catDrugs.push(d);
+  Array.from(items).forEach(function(el){
+    var d = sortListDrugs[parseInt(el.getAttribute('data-k'), 10)];
+    if(d && inCat.indexOf(d)>=0 && catDrugs.indexOf(d)<0) catDrugs.push(d);
   });
+  inCat.forEach(function(d){ if(catDrugs.indexOf(d)<0) catDrugs.push(d); }); // 画面に無い薬も落とさない
   // DRUGS配列を再構成（カテゴリーの位置を保ちつつ内部を入れ替え）
   var newDrugs = [];
   var catInserted = false;
@@ -3425,7 +3440,7 @@ function saveSortOrder(){
   DRUGS = newDrugs;
   saveData(); render(); renderTabs();
   toast('「'+sortCurrentCat+'」の順番を保存しました ✓');
-  renderSortList(); // data-nameを更新
+  renderSortList(); // 番号を付け直す
 }
 
 //========== CARD DRAG & DROP ==========
@@ -3766,6 +3781,13 @@ function protoMissing(p){
     return !DRUGS.some(function(x){ return x && x.name===n; });
   });
 }
+// セットに出すメモ。「（記載なし）」の時だけ経路別のメモを使い、それも無ければ空にする
+function protoNote(d, sp, route){
+  var none = function(n){ return !n || n === '（記載なし）'; };
+  var n = (d.species && d.species[sp] || {}).note;
+  if(none(n)) n = getSpData(d, sp, route).note;
+  return none(n) ? '' : n;
+}
 var PROTO_MISSING_MSG = '見つかりません（名前の変更か削除）';
 function renderProtoRun(){
   var p = protocols[runProtoIdx];
@@ -3784,7 +3806,7 @@ function renderProtoRun(){
     var tabD = calcTabletDisplay(d, sp, w, dRoute);
     var ml = tabD ? null : calcML(d, sp, w, dRoute);
     var mg = calcMG(d, sp, w, dRoute);
-    var sp2 = d.species[sp]||{};
+    var pNote = protoNote(d, sp, dRoute);
     var valHtml = '';
     if(tabD){
       valHtml = '<div class="proto-drug-val'+valCls+'" style="font-size:13px;text-align:right">'+(tabD.tabRows ? tabD.tabRows.map(function(r){ return esc(r.mg+'mg錠: '+r.label); }).join('<br>') : esc(tabD.tabletv))+'</div>';
@@ -3792,12 +3814,12 @@ function renderProtoRun(){
       valHtml = '<div class="proto-drug-val'+valCls+'">'+esc(ml)+'</div>';
     } else if(mg){
       valHtml = '<div class="proto-drug-val'+valCls+'" style="font-size:13px">'+mg+'</div>';
-    } else if(sp2.note){
+    } else if(pNote){
       valHtml = '<div class="proto-drug-val ref" style="font-size:11px;max-width:120px;text-align:right;white-space:normal">参照</div>';
     } else {
       valHtml = '<div class="proto-drug-val ref">—</div>';
     }
-    var noteHtml = sp2.note ? '<div class="proto-drug-note">'+esc(sp2.note.split("\n")[0].substring(0,40))+'</div>' : '';
+    var noteHtml = pNote ? '<div class="proto-drug-note">'+esc(pNote.split("\n")[0].substring(0,40))+'</div>' : '';
     out += '<div class="proto-drug-row">'
       +'<div style="flex:1;min-width:0">'
       +'<div class="proto-drug-name">'+esc(d.name.replace(/\n/g,' '))+'</div>'
@@ -3839,8 +3861,8 @@ function printProto(){
     var tabD = calcTabletDisplay(d,sp,w,dRoute);
     var ml = tabD ? null : calcML(d,sp,w,dRoute);
     var mg = calcMG(d,sp,w,dRoute);
-    var sp2 = d.species[sp]||{};
-    var val = (tabD ? tabD.tabletv : null) || ml || mg || (sp2.note ? sp2.note.split("\n")[0].substring(0,30) : '—');
+    var pNote = protoNote(d, sp, dRoute);
+    var val = (tabD ? tabD.tabletv : null) || ml || mg || (pNote ? pNote.split("\n")[0].substring(0,30) : '—');
     rows += '<div class="proto-print-row">'
       +'<span>'+esc(d.name.replace(/\n/g,' '))
       +'<small>'+(dRoute==='injectable'?'注射':dRoute==='oral'?'内服':'外用')+(d.concText && d.concText!=='記載なし' ? '　濃度: '+esc(d.concText) : '')+'</small></span>'
@@ -4173,7 +4195,15 @@ function eaSelectRoute(el){
   if(eaState.route==='oral') u.value='mg/錠';
   else if(eaState.route==='injectable') u.value='mg/ml';
 }
+// 画面に出ている用量の入力を控える（描き直しで消えないように）
+function eaKeepDoses(){
+  EA_ALL_SP.forEach(function(sp){
+    var lo=document.getElementById('ealo-'+sp), hi=document.getElementById('eahi-'+sp);
+    if(lo && hi) eaState.doses[sp]={lo:lo.value,hi:hi.value};
+  });
+}
 function eaToggleSp(el){
+  eaKeepDoses();
   el.classList.toggle('on');
   var sp=el.getAttribute('data-sp');
   var idx=eaState.selectedSp.indexOf(sp);
@@ -4197,7 +4227,7 @@ function eaRenderDoses(){
   });
   cont.innerHTML=h;
 }
-function eaGoStep1(){eaShowStep(1);}
+function eaGoStep1(){eaKeepDoses();eaShowStep(1);}
 function eaGoStep2(){
   var name=document.getElementById('ea-name').value.trim();
   var conc=document.getElementById('ea-conc-val').value.trim();
@@ -4260,6 +4290,7 @@ function eaCommit(){
     if(DRUGS[ki].id){ var ni=parseInt(DRUGS[ki].id.replace('drug_','')); if(ni>maxIdEa) maxIdEa=ni; }
   }
   newDrug.id = 'drug_' + String(maxIdEa+1).padStart(3,'0');
+  markEdited(newDrug, 'all');
   DRUGS.push(newDrug);
   saveData(); renderTabs(); render();
   document.getElementById('ea-done-name').textContent=eaState.name;

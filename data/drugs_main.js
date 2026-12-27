@@ -1,5 +1,5 @@
 // VetCalc PRO - Main Drug Database
-// 最終更新: 2026-11-24  薬剤数: 272件
+// 最終更新: 2026-12-27  薬剤数: 276件
 var MASTER_DRUG_DB = [
   {
     "name": "イノバン（ドパミン塩酸塩）",
@@ -3672,29 +3672,29 @@ var MASTER_DRUG_DB = [
     "id": "drug_063"
   },
   {
-    "name": "ブスコパン20mg/ml（臭化プリフィニウム）",
+    "name": "ブスコパン20mg/ml（ブチルスコポラミン臭化物）",
     "category": "消化器",
     "conc": 20,
     "concText": "20mg/ml",
     "species": {
       "犬": {
         "injectable": {
-          "lo": 0.3,
-          "hi": 1.5,
-          "note": "0.3-1.5mg/kg tid-qid PO,IV,IM,SC"
+          "lo": 0.2,
+          "hi": 0.4,
+          "note": "0.2-0.4mg/kg tid-qid IV,IM,SC"
         },
         "oral": {
-          "lo": 0.3,
-          "hi": 1.5,
-          "note": "0.3-1.5mg/kg tid-qid PO,IV,IM,SC"
+          "lo": 0.2,
+          "hi": 0.4,
+          "note": "0.2-0.4mg/kg tid-qid PO"
         },
         "note": "（記載なし）"
       },
       "猫": {
         "injectable": {
-          "lo": null,
-          "hi": null,
-          "note": null
+          "lo": 0.2,
+          "hi": 2,
+          "note": "0.2-2mg/kg bid SC"
         },
         "oral": {
           "lo": null,
@@ -3771,7 +3771,7 @@ var MASTER_DRUG_DB = [
     },
     "memo": "0.1ml-2mg",
     "route": "injectable",
-    "pdf_url": "https://www.pmda.go.jp/PmdaSearch/iyakuSearch/?iyakuName=%E8%87%AD%E5%8C%96%E3%83%97%E3%83%AA%E3%83%95%E3%82%A3%E3%83%8B%E3%82%A6%E3%83%A0&nameKbn=1&nameMatch=1",
+    "pdf_url": "https://www.pmda.go.jp/PmdaSearch/iyakuSearch/?iyakuName=%E3%83%96%E3%82%B9%E3%82%B3%E3%83%91%E3%83%B3&nameKbn=1&nameMatch=1",
     "source": "PMDA",
     "id": "drug_064"
   },
@@ -13492,13 +13492,13 @@ var MASTER_DRUG_DB = [
   "id": "drug_286"
 },
 {
-  "name": "ブスコパン10mg（臭化プリフィニウム）経口",
+  "name": "ブスコパン10mg（ブチルスコポラミン臭化物）経口",
   "category": "消化器",
   "conc": 10,
   "concText": "10mg/錠",
   "species": {
     "犬": { "lo": 0.2, "hi": 0.4, "note": "0.2-0.4mg/kg tid-qid PO" },
-    "猫": { "lo": 0.2, "hi": 2.0, "note": "0.2-2.0mg/kg tid-qid PO" },
+    "猫": { "lo": 0.2, "hi": 2.0, "note": "0.2-2.0mg/kg bid PO" },
     "ウサギ": { "lo": null, "hi": null, "note": "（記載なし）" },
     "フェレット": { "lo": null, "hi": null, "note": "（記載なし）" },
     "モルモット": { "lo": null, "hi": null, "note": "（記載なし）" },
@@ -13830,8 +13830,107 @@ var MASTER_DRUG_DB = [
   "pdf_url": "https://www.pmda.go.jp/PmdaSearch/iyakuSearch/?iyakuName=%E3%82%AB%E3%83%AB%E3%83%90%E3%82%BE%E3%82%AF%E3%83%AD%E3%83%A0&nameKbn=1&nameMatch=1",
   "source": "PMDA",
   "id": "drug_303"
+},
+{
+  "name": "アネメトロ（メトロニダゾール注射）",
+  "category": "抗菌薬",
+  "conc": 5,
+  "concText": "500mg/100ml",
+  "species": {
+    "犬": { "lo": 10, "hi": 25, "note": "10-25mg/kg IV bid\nまたは 10mg/kg IV q8h\n髄膜炎：10-15mg/kg IV q8h" },
+    "猫": { "lo": 10, "hi": 25, "note": "15-25mg/kg IV bid\nまたは 10mg/kg IV q8h\n髄膜炎：10mg/kg IV q12h" },
+    "ウサギ": { "lo": null, "hi": null, "note": "（記載なし）" },
+    "フェレット": { "lo": null, "hi": null, "note": "（記載なし）" },
+    "モルモット": { "lo": null, "hi": null, "note": "（記載なし）" },
+    "ハリネズミ": { "lo": null, "hi": null, "note": "（記載なし）" },
+    "ハムスター": { "lo": null, "hi": null, "note": "（記載なし）" }
+  },
+  "memo": "点滴静注用。高用量で神経症状に注意",
+  "route": "injectable",
+  "pdf_url": "https://www.pmda.go.jp/PmdaSearch/iyakuSearch/?iyakuName=%E3%83%A1%E3%83%88%E3%83%AD%E3%83%8B%E3%83%80%E3%82%BE%E3%83%BC%E3%83%AB&nameKbn=1&nameMatch=1",
+  "source": "PMDA",
+  "id": "m_001"
+},
+{
+  "name": "メロペネム0.5g（メロペン）",
+  "category": "抗菌薬",
+  "conc": 5,
+  "concText": "500mg/100ml",
+  "species": {
+    "犬": { "lo": 8, "hi": 12, "note": "8-12mg/kg bid SC、または30分かけてIV\n膿胸：10mg/kg tid ゆっくりIV\n髄膜炎：5-10mg/kg bid 点滴IV" },
+    "猫": { "lo": 8, "hi": 12, "note": "8-12mg/kg bid SC、または30分かけてIV\n膿胸：10-15mg/kg tid ゆっくりIV\n髄膜炎：5-10mg/kg bid 点滴IV" },
+    "ウサギ": { "lo": null, "hi": null, "note": "（記載なし）" },
+    "フェレット": { "lo": null, "hi": null, "note": "（記載なし）" },
+    "モルモット": { "lo": null, "hi": null, "note": "（記載なし）" },
+    "ハリネズミ": { "lo": null, "hi": null, "note": "（記載なし）" },
+    "ハムスター": { "lo": null, "hi": null, "note": "（記載なし）" }
+  },
+  "memo": "0.5g（1バイアル）を100mlに溶かした時の濃度。溶かす量を変える時は、編集で濃度を直す",
+  "route": "injectable",
+  "pdf_url": "https://www.pmda.go.jp/PmdaSearch/iyakuSearch/?iyakuName=%E3%83%A1%E3%83%AD%E3%83%9A%E3%83%8D%E3%83%A0&nameKbn=1&nameMatch=1",
+  "source": "PMDA",
+  "id": "m_002"
+},
+{
+  "name": "チラーヂンS（レボチロキシン）経口",
+  "category": "内分泌・血液",
+  "conc": 0.05,
+  "concText": "50/100μg/錠",
+  "species": {
+    "犬": { "lo": 0.02, "hi": 0.02, "note": "0.02mg/kg（20μg/kg）bid PO\n改善したら sid にすることもある" },
+    "猫": { "lo": null, "hi": null, "note": "50-200μg/頭 sid PO" },
+    "ウサギ": { "lo": null, "hi": null, "note": "（記載なし）" },
+    "フェレット": { "lo": null, "hi": null, "note": "（記載なし）" },
+    "モルモット": { "lo": null, "hi": null, "note": "（記載なし）" },
+    "ハリネズミ": { "lo": null, "hi": null, "note": "（記載なし）" },
+    "ハムスター": { "lo": null, "hi": null, "note": "（記載なし）" }
+  },
+  "memo": "記載なし",
+  "route": "oral",
+  "pdf_url": "https://www.pmda.go.jp/PmdaSearch/iyakuSearch/?iyakuName=%E3%83%81%E3%83%A9%E3%83%BC%E3%83%82%E3%83%B3&nameKbn=1&nameMatch=1",
+  "source": "PMDA",
+  "alias": ["チラージン", "レボサイロキシン"],
+  "id": "m_003"
+},
+{
+  "name": "メルカゾール5mg（チアマゾール）経口",
+  "category": "内分泌・血液",
+  "conc": 5,
+  "concText": "5mg/錠",
+  "species": {
+    "犬": { "lo": null, "hi": null, "note": "2.5-5mg/頭 bid PO\n（手術できない時など）" },
+    "猫": { "lo": null, "hi": null, "note": "1.25-2.5mg/頭 sid-bid PO\n低用量から開始" },
+    "ウサギ": { "lo": null, "hi": null, "note": "（記載なし）" },
+    "フェレット": { "lo": null, "hi": null, "note": "（記載なし）" },
+    "モルモット": { "lo": null, "hi": null, "note": "（記載なし）" },
+    "ハリネズミ": { "lo": null, "hi": null, "note": "（記載なし）" },
+    "ハムスター": { "lo": null, "hi": null, "note": "（記載なし）" }
+  },
+  "memo": "記載なし",
+  "route": "oral",
+  "pdf_url": "https://www.pmda.go.jp/PmdaSearch/iyakuSearch/?iyakuName=%E3%83%A1%E3%83%AB%E3%82%AB%E3%82%BE%E3%83%BC%E3%83%AB&nameKbn=1&nameMatch=1",
+  "source": "PMDA",
+  "alias": ["メチマゾール"],
+  "id": "m_004"
+},
+{
+  "name": "トリロスタン2.5/5/10mg（動物用）経口",
+  "category": "内分泌・血液",
+  "conc": 2.5,
+  "concText": "2.5/5/10mg/錠",
+  "species": {
+    "犬": { "lo": 0.5, "hi": 1, "note": "0.5-1mg/kg sid-bid PO 食事と一緒に\n検査で量・回数を調節\n添付文書の初期量：2.2-6.7mg/kg sid" },
+    "猫": { "lo": 1, "hi": 2, "note": "1-2mg/kg sid PO から開始（食事と一緒に）\n必要なら10-20mg/kg sid-bidへ漸増" },
+    "ウサギ": { "lo": null, "hi": null, "note": "（記載なし）" },
+    "フェレット": { "lo": null, "hi": null, "note": "（記載なし）" },
+    "モルモット": { "lo": null, "hi": null, "note": "（記載なし）" },
+    "ハリネズミ": { "lo": null, "hi": null, "note": "（記載なし）" },
+    "ハムスター": { "lo": null, "hi": null, "note": "（記載なし）" }
+  },
+  "memo": "記載なし",
+  "route": "oral",
+  "pdf_url": "https://www.vm.nval.go.jp/?ing_ingredient_name=%E3%83%88%E3%83%AA%E3%83%AD%E3%82%B9%E3%82%BF%E3%83%B3&submit=submit",
+  "source": "NVAL",
+  "id": "m_005"
 }
-
-
 ];
-

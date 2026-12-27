@@ -10,7 +10,7 @@ URL: https://vetcalcpro.github.io/vetcalc-pro/
 
 ## 概要
 
-体重を入力するだけで244薬剤の投与量（mL・mg・錠数）を即座に算出する臨床計算ツール。
+体重を入力するだけで276薬剤の投与量（mL・mg・錠数）を即座に算出する臨床計算ツール。
 教科書的用量ではなく、日本の小動物臨床現場で実際に使われる用量を収録。
 
 ## 詳細情報
@@ -48,8 +48,8 @@ Faithfully supports exact clinical data for:
 - Hedgehogs (ハリネズミ)
 - Hamsters (ハムスター)
 
-## Clinical Context & Supported Drugs (272+ Medications)
-The database covers 272 specialized veterinary medications and anesthetics. Examples of critical keywords indexed:
+## Clinical Context & Supported Drugs (276 Medications)
+The database covers 276 specialized veterinary medications and anesthetics. Examples of critical keywords indexed:
 - **Anesthetics & Sedatives:** Midazolam (Dormicum / ドルミカム), Propofol (プロポフォール), Medetomidine (メデトミジン), Alfaxalone (アルファキサロン).
 - **Analgesics:** Fentanyl (フェンタニル), Butorphanol (ブトルファノール).
 - **Emergency & Cardiovascular:** Noradrenaline (Norepinephrine / ノルアドレナリン), Dopamine (ドパミン), Dobutamine (ドブタミン).

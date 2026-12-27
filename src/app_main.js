@@ -288,8 +288,45 @@ var DOSE_FIXES = [
   ['drug_295', 'ウサギ', null, null, 2, 2],   // レスタミン10mg（ジフェンヒド
   ['drug_295', 'ハムスター', null, null, 1, 2],   // レスタミン10mg（ジフェンヒド
   ['drug_295', 'フェレット', null, null, 0.5, 2],   // レスタミン10mg（ジフェンヒド
-  ['drug_291', 'ウサギ', null, null, 0.5, 2]    // デキサメタゾン0.5mg（デキサ
+  ['drug_291', 'ウサギ', null, null, 0.5, 2],   // デキサメタゾン0.5mg（デキサ
+  // v63 ブスコパン注射（ブチルスコポラミンの用量に）
+  ['drug_064', '犬', 0.3, 1.5, 0.2, 0.4, 'injectable'],
+  ['drug_064', '猫', null, null, 0.2, 2, 'injectable'],
+  ['drug_064', '犬', 0.3, 1.5, 0.2, 0.4, 'oral']
 ];
+// 薬の改名（v63〜）：[id, 旧名, 新名, 旧リンク, 新リンク]。保存データ・バックアップ・セットの中の旧名も置き換える（自分で名前を変えた薬は触らない）
+var RENAMED_DRUGS = [
+  ['drug_064', 'ブスコパン20mg/ml（臭化プリフィニウム）', 'ブスコパン20mg/ml（ブチルスコポラミン臭化物）',
+   'https://www.pmda.go.jp/PmdaSearch/iyakuSearch/?iyakuName=%E8%87%AD%E5%8C%96%E3%83%97%E3%83%AA%E3%83%95%E3%82%A3%E3%83%8B%E3%82%A6%E3%83%A0&nameKbn=1&nameMatch=1',
+   'https://www.pmda.go.jp/PmdaSearch/iyakuSearch/?iyakuName=%E3%83%96%E3%82%B9%E3%82%B3%E3%83%91%E3%83%B3&nameKbn=1&nameMatch=1'],
+  ['drug_287', 'ブスコパン10mg（臭化プリフィニウム）経口', 'ブスコパン10mg（ブチルスコポラミン臭化物）経口']
+];
+function applyRenames(p){
+  var changed = false;
+  for(var i=0;i<p.length;i++){
+    if(!p[i] || (p[i]._ed && p[i]._ed.all)) continue;
+    for(var r=0;r<RENAMED_DRUGS.length;r++){
+      var rn = RENAMED_DRUGS[r];
+      if(p[i].name!==rn[1] || (p[i].id && p[i].id!==rn[0])) continue;
+      p[i].name = rn[2]; changed = true;
+      if(rn[3] && p[i].pdf_url===rn[3]) p[i].pdf_url = rn[4];
+    }
+  }
+  return changed;
+}
+function applyRenamesToProtocols(list){
+  var changed = false;
+  (list||[]).forEach(function(pr){
+    if(!pr || !Array.isArray(pr.drugNames)) return;
+    pr.drugNames = pr.drugNames.map(function(n){
+      for(var r=0;r<RENAMED_DRUGS.length;r++){
+        if(n===RENAMED_DRUGS[r][1] && !DRUGS.some(function(d){ return d && d.name===n; })){ changed = true; return RENAMED_DRUGS[r][2]; }
+      }
+      return n;
+    });
+  });
+  return changed;
+}
 // [id, 旧conc, 新conc]
 var CONC_FIXES = [
   ['drug_157', 0.4,  4],     // v55: ブレンダ 14mg/3.5mL = 4mg/mL（0.4mg/mL で液量が10倍に出ていた）
@@ -372,6 +409,23 @@ function applyDoseFixes(p, masterMap){
   }
   return fixed;
 }
+// 後から足した薬（v63〜）：保存データのある端末にも1回だけ届ける。番号は m_ で始め、自分で追加した薬（drug_）と重ならないようにする。
+// 届けた記録があるので、届いた後にユーザーが消した薬は戻らない。並びは変えず、最後に足す
+var NEW_DRUG_IDS = ['m_001', 'm_002', 'm_003', 'm_004', 'm_005'];
+var LS_NEW_KEY = 'vetcalc_new_drugs_delivered';
+function addNewDrugs(p, ids){
+  var added = false;
+  for(var i=0;i<ids.length;i++){
+    var m = MASTER.find(function(x){ return x && x.id===ids[i]; });
+    if(!m || p.some(function(x){ return x && (x.id===m.id || x.name===m.name); })) continue;
+    p.push(dc(m)); added = true;
+  }
+  return added;
+}
+function newDrugsDelivered(){
+  try{ var a = JSON.parse(localStorage.getItem(LS_NEW_KEY)); return Array.isArray(a) ? a : []; }catch(e){ return []; }
+}
+function markNewDrugsDelivered(){ try{ localStorage.setItem(LS_NEW_KEY, JSON.stringify(NEW_DRUG_IDS)); }catch(e){} }
 function loadData(){
   try {
     var raw = localStorage.getItem(LS_KEY);
@@ -382,6 +436,7 @@ function loadData(){
         var masterMap = {};
         for(var i=0;i<MASTER.length;i++) masterMap[MASTER[i].name] = MASTER[i];
         var catMigrated = false;
+        var renamed = applyRenames(p);
         for(var i=0;i<p.length;i++){
           // カテゴリー移行（旧表記→新表記、2026-08-15統合分）
           if(p[i].category === '鎮静・麻酔薬'){
@@ -420,13 +475,18 @@ function loadData(){
         }
         var doseFixed = applyDoseFixes(p, masterMap);
         if(removeUntouchedDrugs(p)) doseFixed = true;
+        var delivered = newDrugsDelivered();
+        var pendingNew = NEW_DRUG_IDS.filter(function(id){ return delivered.indexOf(id) < 0; });
+        if(addNewDrugs(p, pendingNew)) doseFixed = true;
         DRUGS=p;
-        if(catMigrated || doseFixed){ try{ saveData(); }catch(e){} }
+        if(catMigrated || doseFixed || renamed){ try{ saveData(); }catch(e){} }
+        if(pendingNew.length) markNewDrugsDelivered();
         return;
       }
     }
   } catch(e){}
   DRUGS = dc(MASTER);
+  markNewDrugsDelivered();
 }
 function saveData(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(DRUGS)); }catch(e){} }
 function wasEdited(d){
@@ -1992,6 +2052,9 @@ var POWDER_IDS = {
   'drug_031':1, 'drug_034':1, 'drug_078':1, 'drug_084':1, 'drug_160':1, 'drug_128':1,
   'drug_095':1, 'drug_111':1, 'drug_116':1, 'drug_174':1, 'drug_176':1, 'drug_207':1
 };
+// 規格を μg で表示する錠剤（v63）
+var UG_TAB_IDS = { 'm_003':1 };
+function tabSpecLabel(r){ return r.ug ? Number((r.mg*1000).toFixed(3)) + 'μg錠' : r.mg + 'mg錠'; }
 function isPowderDrug(d){ return !!(d && d.id && POWDER_IDS[d.id]); }
 // 量の単位（v55 決定 IU1）：IU（単位）で量を決める薬は、量の行を mg ではなく IU と出す（mL の計算は今までどおり）
 var IU_IDS = { 'drug_008':1, 'drug_089':1, 'drug_090':1, 'drug_135':1, 'drug_175':1, 'drug_209':1 };
@@ -2026,9 +2089,11 @@ function calcTabletDisplay(d, sp, w, mode){
   var tabRows = tabletMgs.map(function(tmg){
     var label = tabletLabel(mgLo, mgHi, tmg);
     if(label === '1/8錠未満') label += '（必要 ' + mgv + '）';
-    return { mg: tmg, label: label };
+    var row = { mg: tmg, label: label };
+    if(UG_TAB_IDS[d.id]) row.ug = 1;
+    return row;
   });
-  var tabletv = tabRows.map(function(r){ return r.mg + 'mg錠: ' + r.label; }).join(' / ');
+  var tabletv = tabRows.map(function(r){ return tabSpecLabel(r) + ': ' + r.label; }).join(' / ');
   return { tabRows: tabRows, tabletv: tabletv, mgv: mgv };
 }
 
@@ -2086,7 +2151,7 @@ function buildFormulaHtml(d, sp, w, mode, dz){
 // 規格×錠数グリッドのHTML生成（カード・詳細モーダル共通）
 function buildTabGridRows(tabRows){
   return tabRows.map(function(r){
-    return '<span class="tr-mg">'+esc(String(r.mg))+'mg錠</span>'
+    return '<span class="tr-mg">'+esc(tabSpecLabel(r))+'</span>'
          + '<span class="tr-ct">'+esc(r.label)+'</span>';
   }).join('');
 }
@@ -2910,6 +2975,7 @@ document.getElementById('fileIn').onchange=function(ev){
       var valid = imp.filter(function(d){ return d && typeof d.name==='string' && d.species; });
       if(valid.length === 0) throw new Error('有効な薬剤データがありません');
       imp = valid;
+      applyRenames(imp);
       imp.forEach(function(d,i){ if(!d.id) d.id='drug_imp_'+String(i+1).padStart(3,'0'); });
       // 3択ダイアログ（Promise）
       document.getElementById('impDialogMsg').textContent = imp.length+'剤のデータが見つかりました。どちらの方法で読み込みますか？';
@@ -2924,7 +2990,10 @@ document.getElementById('fileIn').onchange=function(ev){
             if(!found) DRUGS.push(imp[i]);
           }
         } else {
+          // 今の端末にある「後から足した薬」は、古いバックアップに入れ替えても残す（消してある薬は戻さない）
+          var _keepNew = NEW_DRUG_IDS.filter(function(id){ return DRUGS.some(function(d){ return d && d.id===id; }); });
           DRUGS = imp;
+          addNewDrugs(DRUGS, _keepNew);
           // conc未設定の場合はMASTERから補完
           var _mm={};for(var _mi=0;_mi<MASTER.length;_mi++)_mm[MASTER[_mi].name]=MASTER[_mi];
           for(var _di=0;_di<DRUGS.length;_di++){var _dm=_mm[DRUGS[_di].name];if(_dm&&!DRUGS[_di].conc&&_dm.conc&&!isEdited(DRUGS[_di],'conc'))DRUGS[_di].conc=_dm.conc;}
@@ -2985,7 +3054,7 @@ function applyImportExtras(){
   var msgs=[];
   var elProto = document.getElementById('bkImpProto');
   if(elProto && elProto.checked && Array.isArray(raw.protocols)){
-    protocols = raw.protocols; saveProtocols();
+    protocols = raw.protocols; applyRenamesToProtocols(protocols); saveProtocols();
     msgs.push('プロトコル'+protocols.length+'件');
   }
   var elOrder = document.getElementById('bkImpOrder');
@@ -3742,7 +3811,7 @@ function loadProtocols(){
       var p=JSON.parse(raw);
       if(Array.isArray(p)){
         protocols=p;
-        var changed=false;
+        var changed=applyRenamesToProtocols(protocols);
         // デフォルトプロトコルが未登録なら追加 / 既存にspeciesが無ければ補完
         DEFAULT_PROTOCOLS.forEach(function(dp){
           var ep = protocols.find(function(x){ return x.id===dp.id || x.name===dp.name; });
@@ -3835,7 +3904,7 @@ function renderProtoRun(){
     var pNote = protoNote(d, sp, dRoute);
     var valHtml = '';
     if(tabD){
-      valHtml = '<div class="proto-drug-val'+valCls+'" style="font-size:13px;text-align:right">'+(tabD.tabRows ? tabD.tabRows.map(function(r){ return esc(r.mg+'mg錠: '+r.label); }).join('<br>') : esc(tabD.tabletv))+'</div>';
+      valHtml = '<div class="proto-drug-val'+valCls+'" style="font-size:13px;text-align:right">'+(tabD.tabRows ? tabD.tabRows.map(function(r){ return esc(tabSpecLabel(r)+': '+r.label); }).join('<br>') : esc(tabD.tabletv))+'</div>';
     } else if(ml){
       valHtml = '<div class="proto-drug-val'+valCls+'">'+esc(ml)+'</div>';
     } else if(mg){
@@ -4151,7 +4220,7 @@ function easyCalc(){
   if(d.concText) html += '<div class="easy-result-conc">濃度: '+esc(d.concText)+'</div>';
 
   if(tabD){
-    html += '<div class="easy-result-ml" style="font-size:22px;line-height:1.5">'+(tabD.tabRows ? tabD.tabRows.map(function(r){ return esc(r.mg+'mg錠: '+r.label); }).join('<br>') : esc(tabD.tabletv))+'</div>';
+    html += '<div class="easy-result-ml" style="font-size:22px;line-height:1.5">'+(tabD.tabRows ? tabD.tabRows.map(function(r){ return esc(tabSpecLabel(r)+': '+r.label); }).join('<br>') : esc(tabD.tabletv))+'</div>';
     if(tabD.tabRows) html += '<div class="easy-result-mg">（'+esc(tabD.mgv)+'）</div>';
   } else if(ml){
     var mlNum = ml.replace(' mL','').replace('〜','~');

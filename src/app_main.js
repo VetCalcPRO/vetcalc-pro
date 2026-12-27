@@ -2059,6 +2059,30 @@ function buildDoseHtml(d, sp, w, mode, style) {
   return { mlv: mlv, mgv: mgv, tabletv: tabletv, tabRows: tabRows, note: s.note || null, mclass: mclass, powder: !!(td && td.powder) };
 }
 
+// 計算式（必要量・液量）のHTML生成。答えは buildDoseHtml の表示値をそのまま使う（別計算しない）
+// 錠数は分割で切り上げるので式にしない。錠剤・粉・濃度なしは必要量だけ、用量なしは空文字
+function buildFormulaHtml(d, sp, w, mode, dz){
+  var s = getSpData(d, sp, mode);
+  if(s.lo == null || !dz || !dz.mgv) return '';
+  var hiV = s.hi != null ? s.hi : s.lo;
+  var u = doseUnit(d);
+  var kg = String(Number(w.toFixed(4))) + ' kg';
+  var wt = isSmall(sp) ? Number((w*1000).toFixed(1)) + ' g（' + kg + '）' : kg;
+  var dose = s.lo === hiV ? String(s.lo) : s.lo + '〜' + hiV;
+  function row(label, body){
+    return '<div class="fm-row"><span class="fm-lb">'+label+'</span><span class="fm-eq">'+esc(body)+'</span></div>';
+  }
+  // 表示値が丸めた値なら「≒」、「<0.01」を含む時は「→」でつなぐ
+  function same(fmt, x){ return Math.abs(Number(fmt(x)) - x) < 1e-9; }
+  var mgOk = same(fmtMgVal, w*s.lo) && same(fmtMgVal, w*hiV);
+  var out = row('必要量', wt + ' × ' + dose + ' ' + u + '/kg ' + (mgOk ? '=' : '≒') + ' ' + dz.mgv);
+  if(dz.mlv){
+    var mlOk = mgOk && same(fmtMl, w*s.lo/d.conc) && same(fmtMl, w*hiV/d.conc);
+    out += row('液量', dz.mgv + ' ÷ ' + d.conc + ' ' + u + '/mL ' + (dz.mlv.indexOf('<') >= 0 ? '→' : mlOk ? '=' : '≒') + ' ' + dz.mlv);
+  }
+  return '<div class="fm-box">' + out + '</div>';
+}
+
 // 規格×錠数グリッドのHTML生成（カード・詳細モーダル共通）
 function buildTabGridRows(tabRows){
   return tabRows.map(function(r){
@@ -2437,7 +2461,8 @@ function openDetail(idx){
           +'</div><div class="drv">'
           +'<span class="dmv" style="color:var(--top)">'+esc(dzd2.tabletv||dzd2.mlv)+'</span>'
           +(dzd2.mgv?'<span class="dmg">'+esc(dzd2.mgv)+'</span>':'')
-          +'</div></div>';
+          +'</div></div>'
+          +(act2?buildFormulaHtml(d, sp, st.w, activeRoute, dzd2):'');
       }
     }
   } else {
@@ -2462,7 +2487,8 @@ function openDetail(idx){
         +(s.note?'<div class="nt">'+esc(s.note)+'</div>':'')
         +'</div><div class="drv">'
         +valHtml
-        +'</div></div>';
+        +'</div></div>'
+        +(act?buildFormulaHtml(d, sp, st.w, activeRoute, dzd):'');
     }
   }
   if(!rows) rows='<p style="color:#6b7590;padding:16px 0">この動物種のデータがありません</p>';
@@ -3868,6 +3894,7 @@ function printProto(){
       +'<small>'+(dRoute==='injectable'?'注射':dRoute==='oral'?'内服':'外用')+(d.concText && d.concText!=='記載なし' ? '　濃度: '+esc(d.concText) : '')+'</small></span>'
       +'<span style="font-weight:700;text-align:right">'+esc(val)
       +(mg && String(val).indexOf(mg)<0 ? '<small>'+esc(mg)+'</small>' : '')+'</span>'
+      +buildFormulaHtml(d, sp, w, dRoute, buildDoseHtml(d, sp, w, dRoute))
       +'</div>';
   }
   protoMissing(p).forEach(function(n){

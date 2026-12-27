@@ -2280,6 +2280,8 @@ function openSheet(id){
   el.scrollTop = 0;
   window.scrollBy(0, 1);
 }
+// 検索の文字が変わったら、結果を先頭から見せる
+function listToTop(){ var w=document.querySelector('.wrap'); if(w) w.scrollTop=0; }
 function closeAll(){ var ss=document.querySelectorAll('.sh'); for(var i=0;i<ss.length;i++) ss[i].classList.remove('on'); document.getElementById('bd').classList.remove('on'); document.body.classList.remove('proto-printing'); }
 
 //========== SEARCH SHEET ==========
@@ -3118,8 +3120,8 @@ document.getElementById('spSel').onchange=function(){
   var sb = document.getElementById('searchBar');
   var composing = false;
   sb.addEventListener('compositionstart', function(){ composing = true; });
-  sb.addEventListener('compositionend', function(){ composing = false; st.q = this.value; render(); });
-  sb.addEventListener('input', function(){ if(!composing){ st.q = this.value; render(); } });
+  sb.addEventListener('compositionend', function(){ composing = false; st.q = this.value; render(); listToTop(); });
+  sb.addEventListener('input', function(){ if(!composing){ st.q = this.value; render(); listToTop(); } });
 })();
 document.getElementById('tabrow').addEventListener('click',function(e){
   var t=e.target.closest('.tab'); if(!t) return;

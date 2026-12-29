@@ -1,5 +1,5 @@
 // VetCalc PRO - Service Worker
-const CACHE_NAME = 'vetcalc-pro-v64';
+const CACHE_NAME = 'vetcalc-pro-v65';
 const ASSETS = [
   './',
   './index.html',

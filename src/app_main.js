@@ -1032,6 +1032,7 @@ function ppnClear(sp){
     sel.appendChild(opt);
   });
   document.getElementById('ppnResult').style.display='none';
+  document.getElementById('ppnEmpty').textContent='体重を入力してください';
   document.getElementById('ppnEmpty').style.display='';
 }
 function ppnProtSelect(){
@@ -1050,7 +1051,9 @@ function ppnCalc(){
   var gluR = parseFloat(document.getElementById('ppnGluSel').value) / 100;
   var aaLabel = document.getElementById('ppnAASel').options[document.getElementById('ppnAASel').selectedIndex].text.split('®')[0]+'®';
   document.getElementById('ppnAALabel').textContent = aaLabel;
-  if(isNaN(bw)||bw<=0){ document.getElementById('ppnResult').style.display='none'; document.getElementById('ppnEmpty').style.display=''; return; }
+  var lack = (isNaN(bw)||bw<=0) ? '体重を入力してください' : isNaN(prot) ? 'タンパク要求量を選んでください（入れない場合は 0）' : '';
+  document.getElementById('ppnEmpty').textContent = lack || '体重を入力してください';
+  if(lack){ document.getElementById('ppnResult').style.display='none'; document.getElementById('ppnEmpty').style.display=''; return; }
   var RER = ppnCurrentSp === 'cat' ? 70 * Math.pow(bw, 0.75) : 30 * bw + 70;
   var TER = RER * IF;
   document.getElementById('ppnRER').textContent = RER.toFixed(1);
@@ -1243,7 +1246,7 @@ function ageCalcFromDate(){
   document.getElementById('ageEmpty').style.display='none';
 }
 function ageAnimalToYears(label){
-  var m = label.match(/(\d+)ヶ月/);
+  var m = label.match(/^(\d+)ヶ月/);
   if(m) return parseInt(m[1])/12;
   var y = label.match(/^(\d+)歳/);
   var mo = label.match(/(\d+)ヶ月$/);
@@ -2385,6 +2388,40 @@ function doSrch(dest){
   window.open(url,'_blank','noopener');
 }
 
+//========== 数値欄の小数点 ==========
+// 数値欄は「,」「、」「。」を黙って捨てるので、5,5 が 55 になる。小数点に直して入れる。
+// 直し方が決まらない時は、違う数字を残さずに知らせる。
+var NUM_SEP = /[,、。]/;
+function numNorm(s){ return String(s==null?'':s).normalize('NFKC').replace(/\s+/g,''); }
+function numIsField(el){ return !!el && el.tagName==='INPUT' && el.type==='number' && !el.readOnly && !el.disabled; }
+function numFix(s){ // 直した文字列。直せなければ null
+  if(/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) return s.replace(/,/g,''); // 1,200 は桁区切り
+  var t = s.replace(/[,、。]/g,'.');
+  return /^-?\d*\.?\d*$/.test(t) ? t : null;
+}
+document.addEventListener('beforeinput', function(e){
+  if(!numIsField(e.target) || !e.cancelable || e.isComposing) return;
+  if(e.inputType!=='insertText' && e.inputType!=='insertFromPaste') return;
+  var s = numNorm(e.data);
+  if(!NUM_SEP.test(s)) return;
+  e.preventDefault();
+  var t = numFix(s);
+  if(t===null){ toast('数字を読み取れません。小数点は「.」で入力'); return; }
+  document.execCommand('insertText', false, t);
+});
+// 日本語入力（変換の確定）は途中で止められないので、確定した後に直す
+document.addEventListener('compositionend', function(e){
+  var el = e.target;
+  if(!numIsField(el)) return;
+  var s = numNorm(e.data);
+  if(!NUM_SEP.test(s)) return;
+  if(/^[,、。]$/.test(s)){ document.execCommand('insertText', false, '.'); return; }
+  var t = numFix(s);
+  var whole = el.value.replace(/\D/g,'') === s.replace(/\D/g,'');
+  if(t!==null && whole){ el.value = t; }
+  else { el.value = ''; toast('数字を読み取れません。小数点は「.」で入力'); }
+  el.dispatchEvent(new Event('input', {bubbles:true}));
+});
 function toast(msg){ var t=document.getElementById('toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(t._t); t._t=setTimeout(function(){t.classList.remove('on');},2200); }
 
 //========== WEIGHT SHEET ==========

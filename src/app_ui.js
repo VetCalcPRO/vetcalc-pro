@@ -1630,6 +1630,16 @@ function criInputSig() {
     selectedBagVol, selectedSyringeVol]);
 }
 
+// 体重や用量を変えたら、変える前の結果を隠す（結果の中の欄やボタンは自分で計算し直すので対象外）
+function criHideIfStale(e) {
+  const card = document.getElementById('resultCard');
+  if (!card || !card.classList.contains('show') || card.contains(e.target)) return;
+  if (criLabelSig === criInputSig()) return;
+  card.classList.remove('show');
+  showToast('入力が変わりました。もう一度計算してください');
+}
+['input', 'click'].forEach(t => document.addEventListener(t, criHideIfStale));
+
 // 用量欄が空欄なら知らせて true（空欄のまま計算すると NaN になる）
 function criDoseMissing() {
   const blank = ['inp-dose', 'flk-fen', 'flk-lid', 'flk-ket'].some(id => {

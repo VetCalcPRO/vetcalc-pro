@@ -2674,6 +2674,17 @@ function buildSpFields(prefix, d){
   }
   return out;
 }
+// 用量・濃度の入力の間違い。問題なければ ''
+function doseInputError(sp, lo, hi){
+  var l = lo==='' ? null : parseFloat(lo), h = hi==='' ? null : parseFloat(hi);
+  if(l<0 || h<0) return sp+'の用量がマイナスになっています';
+  if(l==null && h!=null) return sp+'の用量は、最小が空欄です。1つだけ入れる時は、最小に入れてください';
+  if(l!=null && h!=null && l>h) return sp+'の用量は、最小が最大より大きくなっています';
+  return '';
+}
+function concInputError(v){
+  return v!=='' && !(parseFloat(v)>0) ? '濃度は 0 より大きい数字を入れてください' : '';
+}
 function readSpFields(prefix){
   var sp={};
   for(var i=0;i<SPECIES.length;i++){
@@ -2744,6 +2755,11 @@ function saveEdit(){
   var any = false;
   for(var k in now){ if(changed(k)){ any = true; break; } }
   if(!any){ closeAll(); toast('変更はありません'); return; }
+  var err = changed('eConc') ? concInputError(now.eConc) : ''; // 変えた所だけ確かめる
+  SPECIES.forEach(function(s){
+    if(changed('elo_'+s) || changed('ehi_'+s)) err = err || doseInputError(s, now['elo_'+s], now['ehi_'+s]);
+  });
+  if(err){ alert(err); return; }
   if(changed('eName')) d.name = now.eName.trim();
   if(changed('eCat')) d.category = now.eCat;
   if(changed('eConcT')) d.concText = now.eConcT.trim();
@@ -2800,6 +2816,9 @@ function saveAdd(){
   var name=document.getElementById('aName').value.trim();
   if(!name){alert('薬剤名を入力してください');return;}
   var cv=document.getElementById('aConc').value;
+  var err=concInputError(cv);
+  SPECIES.forEach(function(s){ err=err||doseInputError(s, document.getElementById('alo_'+s).value, document.getElementById('ahi_'+s).value); });
+  if(err){alert(err);return;}
   var route=document.getElementById('aRoute').value;
   var drug={
     name:name,
@@ -3843,6 +3862,11 @@ var DEFAULT_PROTOCOLS = [
   }
 ];
 
+// 消した標準セットの id
+var LS_PROTO_DEL_KEY = 'vetcalc_protocols_deleted';
+function protoDeleted(){
+  try{ var a = JSON.parse(localStorage.getItem(LS_PROTO_DEL_KEY)); return Array.isArray(a) ? a : []; }catch(e){ return []; }
+}
 function loadProtocols(){
   try {
     var raw = localStorage.getItem(LS_PROTO_KEY);
@@ -3854,7 +3878,7 @@ function loadProtocols(){
         // デフォルトプロトコルが未登録なら追加 / 既存にspeciesが無ければ補完
         DEFAULT_PROTOCOLS.forEach(function(dp){
           var ep = protocols.find(function(x){ return x.id===dp.id || x.name===dp.name; });
-          if(!ep){ protocols.unshift(dp); changed=true; }
+          if(!ep){ if(protoDeleted().indexOf(dp.id)<0){ protocols.unshift(dp); changed=true; } }
           else if(!ep.species && dp.species){ ep.species = dp.species; changed=true; }
         });
         if(changed) saveProtocols();
@@ -4102,7 +4126,10 @@ function saveProto(){
 }
 
 function deleteCurrentProto(){
-  if(!confirm('「'+protocols[editProtoIdx].name+'」を削除しますか？')) return;
+  var p = protocols[editProtoIdx];
+  var dp = DEFAULT_PROTOCOLS.find(function(x){ return x.id===p.id || x.name===p.name; });
+  if(!confirm('「'+p.name+'」を削除しますか？'+(dp?'\n最初から入っているセットです。消すと自動では戻りません。':''))) return;
+  if(dp){ try{ localStorage.setItem(LS_PROTO_DEL_KEY, JSON.stringify(protoDeleted().concat(dp.id))); }catch(e){} }
   protocols.splice(editProtoIdx,1);
   saveProtocols();
   toast('削除しました');
@@ -4145,6 +4172,12 @@ function toggleEasyMode(){
   }
 }
 
+// Nurse の体重欄に入れる文字。丸めた値で計算しないよう、g は小数1桁・kg は小数3桁まで残す
+function easyWStr(sp, w){
+  if(isSmall(sp)) return String(parseFloat((w*1000).toFixed(1)));
+  var x = parseFloat(w.toFixed(3));
+  return x.toFixed(1)===w.toFixed(3).replace(/00$/,'') ? x.toFixed(1) : String(x);
+}
 function easyInit(){
   // 現在の選択状態を引き継ぐ
   easySt.sp = st.sp || '犬';
@@ -4161,7 +4194,7 @@ function easyInit(){
 
   // 体重初期化
   var inp = document.getElementById('easyWInp');
-  inp.value = isSmall(easySt.sp) ? (easySt.w*1000).toFixed(0) : easySt.w.toFixed(1);
+  inp.value = easyWStr(easySt.sp, easySt.w);
   document.getElementById('easyWUnit').textContent = dispUnit(easySt.sp);
 
   // 薬剤リスト描画
@@ -4180,7 +4213,7 @@ function easySetSp(sp){
   var wDef = {犬:5.0,猫:3.5,ウサギ:2.0,モルモット:0.8,フェレット:1.0,ハリネズミ:0.3,ハムスター:0.1};
   easySt.w = spWeights[sp] || wDef[sp] || 1.0;
   var inp = document.getElementById('easyWInp');
-  inp.value = isSmall(sp) ? (easySt.w*1000).toFixed(0) : easySt.w.toFixed(1);
+  inp.value = easyWStr(sp, easySt.w);
   document.getElementById('easyWUnit').textContent = dispUnit(sp);
   easyRenderDrugs();
   document.getElementById('easyResultArea').innerHTML = '';
@@ -4190,8 +4223,8 @@ function easyAdjW(delta){
   var inp = document.getElementById('easyWInp');
   var cur = parseFloat(inp.value) || 0;
   var step = isSmall(easySt.sp) ? 10 : 0.1;
-  var nv = Math.max(0.01, cur + delta * step);
-  inp.value = isSmall(easySt.sp) ? nv.toFixed(0) : nv.toFixed(1);
+  var nv = Math.max(isSmall(easySt.sp) ? 1 : 0.01, cur + delta * step);
+  inp.value = easyWStr(easySt.sp, toKg(nv, easySt.sp));
   easyCalc();
 }
 
@@ -4199,7 +4232,6 @@ function easyRenderDrugs(){
   var q = (document.getElementById('easyDrugSearch').value || '').toLowerCase();
   var list = document.getElementById('easyDrugList');
   var html = '';
-  var count = 0;
   for(var i=0;i<DRUGS.length;i++){
     var d = DRUGS[i];
     if(!d||!d.species) continue;
@@ -4212,8 +4244,6 @@ function easyRenderDrugs(){
           + '<div class="easy-drug-name">'+esc(d.name.replace(/\n/g,' '))+'</div>'
           + '<div class="easy-drug-cat">'+esc(d.category)+'</div>'
           + '</div>';
-    count++;
-    if(count >= 80) break;
   }
   if(!html) html = '<div style="color:var(--mu);font-size:13px;padding:8px">該当する薬剤がありません</div>';
   list.innerHTML = html;
@@ -4368,6 +4398,9 @@ function eaGoStep2(){
   var conc=document.getElementById('ea-conc-val').value.trim();
   if(!name){alert('薬の名前を入力してください');return;}
   if(!conc){alert('濃度・規格を入力してください');return;}
+  if(concInputError(conc)){alert(concInputError(conc));return;}
+  var unit=document.getElementById('ea-conc-unit').value;
+  if(eaState.route!=='oral' && (unit==='mg/錠' || unit==='mg/cap')){alert('「'+unit+'」は内服の時だけ使えます。投与経路か単位を選び直してください');return;}
   eaState.name=name; eaState.concVal=conc;
   eaState.concUnit=document.getElementById('ea-conc-unit').value;
   eaState.category=document.getElementById('ea-cat').value||'その他';
@@ -4382,6 +4415,9 @@ function eaGoStep3(){
     var hi=document.getElementById('eahi-'+sp);
     eaState.doses[sp]={lo:lo?lo.value:'',hi:hi?hi.value:''};
   });
+  var err='';
+  eaState.selectedSp.forEach(function(sp){ err=err||doseInputError(sp, eaState.doses[sp].lo, eaState.doses[sp].hi); });
+  if(err){alert(err);return;}
   eaRenderConfirm(); eaShowStep(3);
 }
 function eaRenderConfirm(){

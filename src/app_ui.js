@@ -1755,7 +1755,7 @@ function renderParallel(name, bw, dose, concVal) {
   const labelStock = concVal + ' ' + (document.getElementById('conc-unit-label')?.textContent || 'mg/ml');
   const labelPrep = (method, add, vol) => (add > 0 && add <= vol) ? {
     conc: unitType2concStr(d.unitType, concVal, add, vol),
-    text: '調製法: ' + method + '（原液 ' + labelStock + ' を ' + add.toFixed(2) + 'mL、全量' + vol + 'mL）'
+    text: '調製法: ' + method + '（原液 ' + labelStock + ' を ' + criMl(add) + 'mL、全量' + vol + 'mL）'
   } : null;
   criLabelCalc = { bag: labelPrep('バッグ法', bagAdd, tv), syringe: null };
 
@@ -1780,19 +1780,19 @@ function renderParallel(name, bw, dose, concVal) {
       </div>
       <div class="m-row">
         <span class="m-label">✅ 添加量</span>
-        <span class="m-val big">${bagAdd.toFixed(2)} <span class="unit">ml</span></span>
+        <span class="m-val big">${criMl(bagAdd)} <span class="unit">ml</span></span>
       </div>
       <div class="m-row">
         <span class="m-label">⚠ 事前に抜く量</span>
-        <span class="m-val m-warn">${discard.toFixed(2)} <span class="unit">ml</span></span>
+        <span class="m-val m-warn">${criMl(discard)} <span class="unit">ml</span></span>
       </div>
       <div class="m-row">
         <span class="m-label">バッグ内濃度</span>
         <span class="m-val" style="font-size:13px;color:var(--mu);">${concInBag}</span>
       </div>
       <div style="margin-top:10px;padding:10px 12px;background:rgba(168,85,247,.1);border-radius:8px;font-size:12px;line-height:1.8;color:var(--tx);">
-        <div>① バッグから <b>${discard.toFixed(2)}ml</b> を抜く</div>
-        <div>② ${name}原液 <b>${bagAdd.toFixed(2)}ml</b> を追加</div>
+        <div>① バッグから <b>${criMl(discard)}ml</b> を抜く</div>
+        <div>② ${name}原液 <b>${criMl(bagAdd)}ml</b> を追加</div>
         <div>③ <b>${fr.toFixed(1)}ml/h</b> で流す</div>
       </div>
     `;
@@ -1830,7 +1830,7 @@ function renderParallel(name, bw, dose, concVal) {
       </div>
       <div class="m-row">
         <span class="m-label">✅ 薬液添加量</span>
-        <span class="m-val big">${syAdd.toFixed(2)} <span class="unit">ml</span></span>
+        <span class="m-val big">${criMl(syAdd)} <span class="unit">ml</span></span>
       </div>
       <div class="m-row">
         <span class="m-label">残り生食で${sv}mlに調製</span>
@@ -1841,7 +1841,7 @@ function renderParallel(name, bw, dose, concVal) {
         <span class="m-val" style="font-size:13px;color:var(--mu);">${syConcStr}</span>
       </div>
       <div style="margin-top:10px;padding:10px 12px;background:rgba(168,85,247,.1);border-radius:8px;font-size:12px;line-height:1.8;color:var(--tx);">
-        <div>① ${name}原液 <b>${syAdd.toFixed(2)}ml</b> を吸う</div>
+        <div>① ${name}原液 <b>${criMl(syAdd)}ml</b> を吸う</div>
         <div>② 生食 <b>${(sv - syAdd).toFixed(2)}ml</b> を足す</div>
         <div>③ ポンプを <b>${initFr.toFixed(1)}ml/h</b> に（開始時。以降は下の調整スライダーで）</div>
       </div>
@@ -1928,11 +1928,11 @@ function calcGammaManual() {
                 box-shadow:0 0 0 3px rgba(31,204,122,.15);">
       <div style="font-size:10px;color:var(--ok);font-weight:700;letter-spacing:.5px;margin-bottom:8px;">✅ 添加量</div>
       <div style="font-size:32px;font-weight:900;color:var(--ok);font-family:'JetBrains Mono',monospace;line-height:1;text-align:center;">
-        ${addMl.toFixed(2)}<span style="font-size:16px;font-weight:400;margin-left:4px;">ml</span>
+        ${criMl(addMl)}<span style="font-size:16px;font-weight:400;margin-left:4px;">ml</span>
       </div>
       <div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(31,204,122,.2);
                   font-size:12px;color:var(--mu);">
-        ⚠ 事前に <b style="color:var(--tx);">${addMl.toFixed(2)} ml</b> 抜いてから添加
+        ⚠ 事前に <b style="color:var(--tx);">${criMl(addMl)} ml</b> 抜いてから添加
       </div>
     </div>
     ${addMl > vol*0.5 ? '<div style="color:var(--dn);font-size:12px;margin-top:8px;padding:8px 10px;background:rgba(255,77,109,.08);border-radius:8px;">⚠ 添加量が全体量の50%超。用量・流量・全体量を確認してください。</div>' : ''}`;
@@ -2036,7 +2036,7 @@ function renderGamma(drugName, bw) {
                     margin-bottom:8px;text-align:center;">
           <div style="font-size:10px;color:var(--ok);font-weight:700;letter-spacing:.5px;margin-bottom:6px;">✅ 添加量</div>
           <div style="font-size:32px;font-weight:900;color:var(--ok);font-family:'JetBrains Mono',monospace;line-height:1;">
-            ${addMl.toFixed(2)}<span style="font-size:16px;font-weight:400;margin-left:4px;">ml</span>
+            ${criMl(addMl)}<span style="font-size:16px;font-weight:400;margin-left:4px;">ml</span>
           </div>
           <div style="font-size:12px;color:var(--mu);margin-top:6px;">
             BW × ${g.multiplier} mg = ${addMg.toFixed(2)} mg　生食で全量 50ml に
@@ -2044,7 +2044,7 @@ function renderGamma(drugName, bw) {
           <div style="font-size:11px;color:var(--ok);margin-top:2px;font-weight:700;">1 ml/h = ${g.unitPerMlH} γ</div>
         </div>
         ${(Array.isArray(d.concentrations) && d.concentrations.length > 1)
-          ? `<div style="font-size:11px;color:var(--mu);margin-top:2px;text-align:center;">製剤 ${g.concMgMl} mg/ml で ${addMl.toFixed(2)} ml 添加</div>
+          ? `<div style="font-size:11px;color:var(--mu);margin-top:2px;text-align:center;">製剤 ${g.concMgMl} mg/ml で ${criMl(addMl)} ml 添加</div>
              ${g.concMgMl !== 20
                ? `<div style="color:var(--wn);font-size:11px;margin-top:8px;padding:8px 10px;background:rgba(255,176,32,.12);border-radius:8px;line-height:1.6;">⚠ 簡易ガンマ法（BW×3mg・1ml/h=1γ）は <b>20 mg/ml 製剤</b>を前提とした暗記則です。<br>選択中の ${g.concMgMl} mg/ml では添加量のみ上記に補正済みですが、「1ml/h=1γ」の対応は変わります。<b>フルマニュアルタブ</b>での確認を推奨します。</div>`
                : ''}`
@@ -2526,7 +2526,7 @@ function renderMetoclo(bw) {
   const concInBag = (dose * bw) / (fr * 24); // mg/ml in bag
   criLabelCalc = { bag: (addMl > 0 && addMl <= vol) ? {
     conc: concInBag.toFixed(4) + ' mg/ml',
-    text: '調製法: バッグ法（原液 ' + conc + ' mg/ml を ' + addMl.toFixed(2) + 'mL、全量' + vol + 'mL）'
+    text: '調製法: バッグ法（原液 ' + conc + ' mg/ml を ' + criMl(addMl) + 'mL、全量' + vol + 'mL）'
   } : null, syringe: null };
 
   const warnEl = document.getElementById('warningBox');
@@ -2552,7 +2552,7 @@ function renderMetoclo(bw) {
     </div>
     <div class="m-row" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--bd);">
       <span class="m-label">✅ 添加量（5mg/ml製剤）</span>
-      <span class="m-val big">${addMl.toFixed(2)} <span class="unit">ml</span></span>
+      <span class="m-val big">${criMl(addMl)} <span class="unit">ml</span></span>
     </div>
     <div class="m-row">
       <span class="m-label">バッグ内濃度</span>
@@ -2560,7 +2560,7 @@ function renderMetoclo(bw) {
     </div>
     <div class="m-row">
       <span class="m-label">⚠ 事前に抜く量</span>
-      <span class="m-val m-warn">${addMl.toFixed(2)} <span class="unit">ml</span></span>
+      <span class="m-val m-warn">${criMl(addMl)} <span class="unit">ml</span></span>
     </div>`;
 
   document.getElementById('syPhase2').style.display = 'none';
@@ -2596,19 +2596,19 @@ function renderFLK(bw) {
       </div>
       <div class="m-row">
         <span class="m-label" style="color:#a78bfa;">フェンタニル</span>
-        <span class="m-val" style="font-size:16px;color:#a78bfa;">${r.fenAdd.toFixed(2)} <span class="unit">ml</span></span>
+        <span class="m-val" style="font-size:16px;color:#a78bfa;">${criMl(r.fenAdd)} <span class="unit">ml</span></span>
       </div>
       <div class="m-row">
         <span class="m-label" style="color:var(--ok);">リドカイン</span>
-        <span class="m-val" style="font-size:16px;color:var(--ok);">${r.lidAdd.toFixed(2)} <span class="unit">ml</span></span>
+        <span class="m-val" style="font-size:16px;color:var(--ok);">${criMl(r.lidAdd)} <span class="unit">ml</span></span>
       </div>
       <div class="m-row">
         <span class="m-label" style="color:var(--wn);">ケタミン</span>
-        <span class="m-val" style="font-size:16px;color:var(--wn);">${r.ketAdd.toFixed(2)} <span class="unit">ml</span></span>
+        <span class="m-val" style="font-size:16px;color:var(--wn);">${criMl(r.ketAdd)} <span class="unit">ml</span></span>
       </div>
       <div class="m-row" style="border-top:1px solid var(--bd);margin-top:4px;padding-top:8px;">
         <span class="m-label">⚠ 合計 事前に抜く量</span>
-        <span class="m-val m-warn">${r.total.toFixed(2)} <span class="unit">ml</span></span>
+        <span class="m-val m-warn">${criMl(r.total)} <span class="unit">ml</span></span>
       </div>
     `;
   }
@@ -2635,6 +2635,9 @@ function renderFLK(bw) {
   warnEl.style.display = '';
   warnEl.innerHTML = `<div class="warning-box-title">⚠ 注意事項</div><p>${CRI_DRUGS['FLK'].warningMsg}</p>`;
 }
+
+// 添加量の表示。0.1 mL 未満は2桁だと丸めが大きい（0.024 → 0.02）ので3桁で出す
+function criMl(x) { return x.toFixed(x > 0 && x < 0.0995 ? 3 : 2); }
 
 // ===== 濃度文字列ヘルパー =====
 function unitType2concStr(unitType, concVal, addMl, tv) {
@@ -3193,7 +3196,7 @@ function labelBuildRecipeText(name, bw, prepMethod) {
       const concUgMl = (m.addMl * m.concMgMl * 1000) / m.vol; // 実際に作った薬液のµg/mL
       return {
         conc: concUgMl, concUnit: 'µg/mL', bw: m.bw,
-        recipeText: '調製（フルマニュアル）: 全量' + m.vol + 'mLに ' + m.addMl.toFixed(2) +
+        recipeText: '調製（フルマニュアル）: 全量' + m.vol + 'mLに ' + criMl(m.addMl) +
           'mL添加（製剤' + m.concMgMl + 'mg/mL）<br>ポンプ流量 ' + m.fr + 'mL/h ＝ ' +
           m.dose + ' µg/kg/min（体重' + m.bw + 'kg時）'
       };
@@ -3261,10 +3264,10 @@ function labelBuildFLKRecipeText(bw, prepMethod) {
     conc: null, concUnit: '',
     recipeText:
       (isBag ? 'バッグ法' : 'シリンジ法') + ' ' + tv + 'mL @ ' + fr + 'mL/h<br>' +
-      'フェンタニル ' + labelFmtNum(fenAdd) + 'mL　' +
-      'リドカイン ' + labelFmtNum(lidAdd) + 'mL　' +
-      'ケタミン ' + labelFmtNum(ketAdd) + 'mL<br>' +
-      '合計 事前に抜く量 ' + labelFmtNum(fenAdd + lidAdd + ketAdd) + 'mL'
+      'フェンタニル ' + parseFloat(criMl(fenAdd)) + 'mL　' +
+      'リドカイン ' + parseFloat(criMl(lidAdd)) + 'mL　' +
+      'ケタミン ' + parseFloat(criMl(ketAdd)) + 'mL<br>' +
+      '合計 事前に抜く量 ' + parseFloat(criMl(fenAdd + lidAdd + ketAdd)) + 'mL'
   };
 }
 

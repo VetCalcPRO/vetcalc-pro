@@ -101,7 +101,12 @@ function switchSpecies(newSp){
 // 小型動物はgで入力（内部計算は常にkg）
 var SMALL_SP = {モルモット:1, ハリネズミ:1, ハムスター:1};
 function isSmall(sp){ return !!SMALL_SP[sp]; }
-function dispW(sp, wKg){ return isSmall(sp) ? (wKg*1000).toFixed(0) : wKg.toFixed(1); }
+// 体重の表示。丸めた値が入力欄に入って計算に使われないよう、g は小数1桁・kg は小数3桁まで残す（5 は 5.0）
+function dispW(sp, wKg){
+  if(isSmall(sp)) return String(parseFloat((wKg*1000).toFixed(1)));
+  var x = parseFloat(wKg.toFixed(3));
+  return Math.abs(x*10 - Math.round(x*10)) < 1e-6 ? x.toFixed(1) : String(x);
+}
 function dispUnit(sp){ return isSmall(sp) ? 'g' : 'kg'; }
 function toKg(val, sp){ return isSmall(sp) ? val/1000 : val; }
 
@@ -505,6 +510,7 @@ function fmtMl(x){
   if(x<1) return (Math.round(x*100+1e-6)/100).toFixed(2);
   return x.toFixed(2);
 }
+function volUnit(d){ return d && /^\s*[\d.]+\s*mg\/g\s*$/i.test(d.concText||'') ? 'g' : 'mL'; }
 function calcML(d, sp, w, mode){
   sp=sp||st.sp; w=w||st.w; mode=mode||st.mode;
   if(!d||!d.species) return null;
@@ -513,7 +519,8 @@ function calcML(d, sp, w, mode){
     var hiVal = s.hi!=null ? s.hi : s.lo;
     var lo=fmtMl(w*s.lo/d.conc);
     var hi=fmtMl(w*hiVal/d.conc);
-    return lo===hi ? lo+' mL' : lo+'〜'+hi+' mL';
+    var vu=' '+volUnit(d);
+    return lo===hi ? lo+vu : lo+'〜'+hi+vu;
   }
   return null;
 }
@@ -1176,6 +1183,7 @@ function ageUpdate(){
     sel.appendChild(opt);
   });
   document.getElementById('ageResult').style.display='none';
+  document.getElementById('ageEmpty').textContent = AGE_EMPTY_MSG;
   document.getElementById('ageEmpty').style.display='';
   // 早見表更新
   var titleEl = document.getElementById('ageTblTitle');
@@ -1219,15 +1227,20 @@ function ageSetMode(mode){
   document.getElementById('ageModeDate').style.color = isAge ? 'var(--mu)' : '#fff';
   document.getElementById('ageModeDate').style.borderColor = isAge ? 'var(--bd)' : 'var(--ac)';
   document.getElementById('ageResult').style.display='none';
+  document.getElementById('ageEmpty').textContent = AGE_EMPTY_MSG;
   document.getElementById('ageEmpty').style.display='';
 }
+var AGE_EMPTY_MSG = '動物種と年齢を選択してください';
 function ageCalcFromDate(){
   var sp = document.getElementById('ageSp').value;
   var val = document.getElementById('ageBirthDate').value;
-  if(!val){ document.getElementById('ageResult').style.display='none'; document.getElementById('ageEmpty').style.display=''; return; }
-  var birth = new Date(val);
   var now = new Date();
-  var years = (now - birth) / (1000*60*60*24*365.25);
+  var today = now.getFullYear()+'-'+('0'+(now.getMonth()+1)).slice(-2)+'-'+('0'+now.getDate()).slice(-2);
+  var future = val > today;
+  document.getElementById('ageEmpty').textContent = future ? '誕生日が、今日より後の日付になっています' : AGE_EMPTY_MSG;
+  if(!val || future){ document.getElementById('ageResult').style.display='none'; document.getElementById('ageEmpty').style.display=''; return; }
+  var birth = new Date(val);
+  var years = Math.max(0, (now - birth) / (1000*60*60*24*365.25));
   var table = AGE_TABLE[sp]||[];
   var best = table[0];
   var bestDiff = Infinity;
@@ -1889,7 +1902,7 @@ function flCalc(){
   document.getElementById('flSpDog').textContent = (60*bw).toFixed(0)+'–'+(90*bw).toFixed(0);
   document.getElementById('flSpCat').textContent = (45*bw).toFixed(0)+'–'+(60*bw).toFixed(0);
   // 尿量
-  document.getElementById('flUrine').textContent = bw.toFixed(1)+' ml/h';
+  document.getElementById('flUrine').textContent = bw.toFixed(1);
 }
 function flClear(){
   ['flBW','flDehy'].forEach(function(id){ document.getElementById(id).value=''; });
@@ -2121,7 +2134,7 @@ function buildDoseHtml(d, sp, w, mode, style) {
       tabletv = td.tabletv;
     } else if (d.conc != null && d.conc > 0) {
       var lo = fmtMl(w * s.lo / d.conc), hi = fmtMl(w * hiV / d.conc);
-      mlv = lo === hi ? lo + ' mL' : lo + '〜' + hi + ' mL';
+      mlv = (lo === hi ? lo : lo + '〜' + hi) + ' ' + volUnit(d);
     }
   }
   return { mlv: mlv, mgv: mgv, tabletv: tabletv, tabRows: tabRows, note: s.note || null, mclass: mclass, powder: !!(td && td.powder) };
@@ -2146,7 +2159,7 @@ function buildFormulaHtml(d, sp, w, mode, dz){
   var out = row('必要量', wt + ' × ' + dose + ' ' + u + '/kg ' + (mgOk ? '=' : '≒') + ' ' + dz.mgv);
   if(dz.mlv){
     var mlOk = mgOk && same(fmtMl, w*s.lo/d.conc) && same(fmtMl, w*hiV/d.conc);
-    out += row('液量', dz.mgv + ' ÷ ' + d.conc + ' ' + u + '/mL ' + (dz.mlv.indexOf('<') >= 0 ? '→' : mlOk ? '=' : '≒') + ' ' + dz.mlv);
+    out += row(volUnit(d)==='g' ? '重さ' : '液量', dz.mgv + ' ÷ ' + d.conc + ' ' + u + '/' + volUnit(d) + ' ' + (dz.mlv.indexOf('<') >= 0 ? '→' : mlOk ? '=' : '≒') + ' ' + dz.mlv);
   }
   return '<div class="fm-box">' + out + '</div>';
 }
@@ -2217,8 +2230,8 @@ function render(){
             + (dz.mgv ? '<span class="csub">'+esc(dz.mgv)+'</span>' : '');
       }
     } else if(dz.mlv){
-      var sh = dz.mlv.replace(' mL','').replace('〜','~');
-      val = '<b class="cv '+mclass+'">' + esc(sh) + '<em>mL</em></b>' + (dz.mgv ? '<span class="csub">'+esc(dz.mgv)+'</span>' : '');
+      var sh = dz.mlv.replace(/ (mL|g)$/,'').replace('〜','~');
+      val = '<b class="cv '+mclass+'">' + esc(sh) + '<em>'+volUnit(d)+'</em></b>' + (dz.mgv ? '<span class="csub">'+esc(dz.mgv)+'</span>' : '');
     } else if(dz.mgv){
       val = '<b class="cv '+mclass+'">' + esc(dz.mgv) + '</b>' + (dz.note ? '<span class="csub" style="font-size:9px;color:var(--wn);">conc未設定</span>' : '');
     } else if(dz.note){
@@ -2473,9 +2486,14 @@ function openWeight(forProto){
   renderQuickBtns(sp);
   openSheet('shW');
 }
+// g で入れる動物種に、kg のつもりの数字が入っていそうなら確かめる（5 g 未満）
+function smallWOk(sp, v){
+  return !(isSmall(sp) && v>0 && v<5) || confirm(sp+'の体重は g で入れます。\n'+v+' g のままでよいですか？\n（'+v+' kg なら、キャンセルして '+parseFloat((v*1000).toFixed(1))+' と入れてください）');
+}
 function applyWeight(){
   var v = parseFloat(document.getElementById('wInp').value);
   var sp = document.getElementById('spInp').value;
+  if(!smallWOk(sp, v)) return;
   // セットから開いた時は、セットの体重だけを変える
   if(weightForProto){
     weightForProto = false;
@@ -2866,7 +2884,7 @@ function saveDefaultWeights(){
     var el=document.getElementById('dw_'+sp);
     if(el){
       var v=parseFloat(el.value);
-      if(v>0) spWeights[sp] = small ? v/1000 : v;
+      if(v>0 && smallWOk(sp, v)) spWeights[sp] = small ? v/1000 : v;
     }
   }
   st.w = spWeights[st.sp];
@@ -4172,12 +4190,6 @@ function toggleEasyMode(){
   }
 }
 
-// Nurse の体重欄に入れる文字。丸めた値で計算しないよう、g は小数1桁・kg は小数3桁まで残す
-function easyWStr(sp, w){
-  if(isSmall(sp)) return String(parseFloat((w*1000).toFixed(1)));
-  var x = parseFloat(w.toFixed(3));
-  return x.toFixed(1)===w.toFixed(3).replace(/00$/,'') ? x.toFixed(1) : String(x);
-}
 function easyInit(){
   // 現在の選択状態を引き継ぐ
   easySt.sp = st.sp || '犬';
@@ -4194,7 +4206,7 @@ function easyInit(){
 
   // 体重初期化
   var inp = document.getElementById('easyWInp');
-  inp.value = easyWStr(easySt.sp, easySt.w);
+  inp.value = dispW(easySt.sp, easySt.w);
   document.getElementById('easyWUnit').textContent = dispUnit(easySt.sp);
 
   // 薬剤リスト描画
@@ -4213,7 +4225,7 @@ function easySetSp(sp){
   var wDef = {犬:5.0,猫:3.5,ウサギ:2.0,モルモット:0.8,フェレット:1.0,ハリネズミ:0.3,ハムスター:0.1};
   easySt.w = spWeights[sp] || wDef[sp] || 1.0;
   var inp = document.getElementById('easyWInp');
-  inp.value = easyWStr(sp, easySt.w);
+  inp.value = dispW(sp, easySt.w);
   document.getElementById('easyWUnit').textContent = dispUnit(sp);
   easyRenderDrugs();
   document.getElementById('easyResultArea').innerHTML = '';
@@ -4224,7 +4236,7 @@ function easyAdjW(delta){
   var cur = parseFloat(inp.value) || 0;
   var step = isSmall(easySt.sp) ? 10 : 0.1;
   var nv = Math.max(isSmall(easySt.sp) ? 1 : 0.01, cur + delta * step);
-  inp.value = easyWStr(easySt.sp, toKg(nv, easySt.sp));
+  inp.value = dispW(easySt.sp, toKg(nv, easySt.sp));
   easyCalc();
 }
 
@@ -4285,6 +4297,7 @@ function easyCalc(){
 
   var html = '<div class="easy-result">';
   html += '<div class="easy-result-title">💊 投与量計算結果</div>';
+  if(isSmall(easySt.sp) && rawW<5) html += '<div style="font-size:12px;color:var(--wn);font-weight:700;margin-bottom:6px">⚠ 体重 '+rawW+' g で計算しています（kg ではなく g の欄です）</div>';
   html += '<div class="easy-result-drug">'+esc(d.name.replace(/\n/g,' '))+'</div>';
   if(d.concText) html += '<div class="easy-result-conc">濃度: '+esc(d.concText)+'</div>';
 
@@ -4292,8 +4305,8 @@ function easyCalc(){
     html += '<div class="easy-result-ml" style="font-size:22px;line-height:1.5">'+(tabD.tabRows ? tabD.tabRows.map(function(r){ return esc(tabSpecLabel(r)+': '+r.label); }).join('<br>') : esc(tabD.tabletv))+'</div>';
     if(tabD.tabRows) html += '<div class="easy-result-mg">（'+esc(tabD.mgv)+'）</div>';
   } else if(ml){
-    var mlNum = ml.replace(' mL','').replace('〜','~');
-    html += '<div class="easy-result-ml">'+esc(mlNum)+'<em>mL</em></div>';
+    var mlNum = ml.replace(/ (mL|g)$/,'').replace('〜','~');
+    html += '<div class="easy-result-ml">'+esc(mlNum)+'<em>'+volUnit(d)+'</em></div>';
     if(mg) html += '<div class="easy-result-mg">（'+esc(mg)+'）</div>';
   } else if(mg){
     html += '<div class="easy-result-ml" style="color:var(--wn)">'+esc(mg.replace(/ (mg|IU)$/,''))+'<em>'+doseUnit(d)+'</em></div>';

@@ -717,7 +717,10 @@ function hmRenderBlend(der){
   }
   var foodKey = document.getElementById('hmBlendFoodSel').value;
   var food = HM_FOODS.find(function(f){return f.key===foodKey;});
-  if(!food||!der){ return; }
+  if(!food||!der){
+    ['target','hm','food_kcal','food_g'].forEach(function(k){ document.getElementById('hmBR_'+k).textContent = '—'; });
+    return;
+  }
 
   var hmKcal   = Math.round(der * hmBlendRatio / 100);
   var foodKcal = der - hmKcal;
@@ -1181,6 +1184,16 @@ function openCalc(drugName) {
   if (bagHdr2) bagHdr2.style.display = '';
   const concRow2 = document.getElementById('concRow');
   if (concRow2) concRow2.style.display = '';
+  const fixedConc = {
+    'フェンタニル': '0.05 mg/ml',
+    'メトクロプラミド': d.concVal + ' mg/ml',
+    'FLK': 'フェンタニル 0.05／リドカイン ' + CRI_DRUGS['リドカイン'].concVal + '／ケタミン ' + CRI_DRUGS['ケタミン'].concVal + ' mg/ml',
+  }[drugName];
+  document.getElementById('inp-conc').style.display = fixedConc ? 'none' : '';
+  document.querySelector('#concRow .conc-reset').style.display = fixedConc ? 'none' : '';
+  const concTxt = document.getElementById('conc-unit-label');
+  concTxt.style.cssText = fixedConc ? 'white-space:normal;flex:1;min-width:0' : '';
+  if (fixedConc) concTxt.textContent = fixedConc + '（固定）';
   document.getElementById('syringeResult').className = 'method-body';
   document.getElementById('syringeResult').innerHTML = '－';
 
@@ -1666,6 +1679,19 @@ function calculate() {
   if (multiConc) {
     const cv = getActiveConcVal();
     if (cv == null) { alert('製剤規格（原液濃度）を選択してください'); return; }
+  }
+
+  // 濃度欄を計算に使う薬で、空欄や 0 の時。入力の途中でもあるので、欄は残して結果だけ消す
+  const concUsed = !(currentDrug === 'FLK' || d.fixedRecipe || d.gammaUI || d.metocloUI || d.insulinUI);
+  if (concUsed && !(parseFloat(document.getElementById('inp-conc').value) > 0)) {
+    ['bagResult', 'syringeResult'].forEach(id => {
+      const el = document.getElementById(id);
+      el.className = 'method-body';
+      el.innerHTML = '<span style="color:var(--wn)">原液濃度を入力してください</span>';
+    });
+    document.getElementById('syPhase2').style.display = 'none';
+    document.getElementById('resultCard').classList.add('show');
+    return;
   }
 
   if (currentDrug === 'FLK') {
